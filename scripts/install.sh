@@ -11,14 +11,15 @@
 #
 # Usage: sudo scripts/install.sh [options]
 #   -y, --yes               non-interactive: accept the defaults below
-#   --groups LIST           dependency groups (comma separated, default: all)
+#   --groups LIST           dependency groups (comma separated, default: core,gui;
+#                           "all" for every group). Opt in case by case:
 #                           core,gui,yubikey,openpgp,smartcard,fido,pam,ssh,git,
 #                           luks,tpm,web,platform,network,devsecops,hardening
 #   --minimal               only the required dependencies (core)
 #   --no-deps               do not install packages
 #   --no-gui                skip the Qt GUI/tray dependencies and launchers
-#   --autostart yes|no|ask  tray icon at login for the invoking user (default ask)
-#   --start yes|no|ask      start the tray and open the configurator at the end
+#   --autostart yes|no|ask  tray icon at login for the invoking user (default no)
+#   --start yes|no|ask      start the tray and open the configurator at the end (default no)
 #   --prefix DIR            application directory (default /opt/yubikey-linux)
 #   --dry-run               print the actions without changing the system
 #   --force                 continue on an unsupported distribution
@@ -36,7 +37,7 @@ STATE_DIR=/var/lib/yubikey-linux
 MANIFEST="$STATE_DIR/install-manifest"
 LOG_FILE=/var/log/yubikey-linux-install.log
 ASSUME_YES=0 DRY_RUN=0 FORCE=0 WITH_DEPS=1 WITH_GUI=1
-GROUPS_ARG="" AUTOSTART=ask START=ask
+GROUPS_ARG="core,gui" AUTOSTART=no START=no
 DISTRO_ID="" DISTRO_FAMILY="" DISTRO_VERSION="" DISTRO_NAME=""
 DESKTOP="none" SESSION_TYPE="tty"
 TARGET_USER="${SUDO_USER:-}"
@@ -103,6 +104,7 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+[ "$GROUPS_ARG" = all ] && GROUPS_ARG=""   # no filter: every group
 case "$AUTOSTART" in yes|no|ask) ;; *) die "--autostart expects yes, no or ask" 2 ;; esac
 case "$START" in yes|no|ask) ;; *) die "--start expects yes, no or ask" 2 ;; esac
 
@@ -218,7 +220,7 @@ install_dependencies() {
       args+=(--group "$g"); done
   fi
   local pkgs=() p
-  mapfile -t pkgs < <(ykl "${args[@]}" 2> >(grep -v '^WARNING' >&2) | sed '/^$/d')
+  mapfile -t pkgs < <(ykl "${args[@]}" 2> >(grep -v '^WARNING' >&2 || true) | sed '/^$/d')
   # GNOME hides tray icons without the AppIndicator extension.
   if [ "$WITH_GUI" = 1 ] && [[ "${DESKTOP,,}" == *gnome* ]] && [[ "${DESKTOP,,}" != *unity* ]]; then
     case "$DISTRO_FAMILY" in
@@ -321,6 +323,10 @@ install_system_files() {
 }
 
 enable_services() {
+  case ",$GROUPS_ARG," in
+    ,,|*,yubikey,*|*,openpgp,*|*,smartcard,*) ;;
+    *) info "pcscd left as it is (no smart-card group selected)"; return 0 ;;
+  esac
   step "Enabling the smart-card daemon (pcscd)"
   if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
     if systemctl list-unit-files pcscd.socket >/dev/null 2>&1; then
@@ -360,7 +366,7 @@ configure_autostart() {
   local want=n
   case "$AUTOSTART" in
     yes) want=y ;;
-    ask) ask "Start the tray icon automatically when $TARGET_USER logs in?" y && want=y ;;
+    ask) ask "Start the tray icon automatically when $TARGET_USER logs in?" n && want=y ;;
   esac
   [ "$want" = y ] || { info "tray autostart not enabled"; return 0; }
   step "Enabling the tray icon at login for $TARGET_USER"

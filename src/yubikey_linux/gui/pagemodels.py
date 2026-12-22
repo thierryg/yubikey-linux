@@ -177,8 +177,8 @@ def readiness_items(health, autostart_enabled: bool, api_token: bool) -> List[Ch
                            None if health.udev.ok else "udev", "sudo yubikey-linux udev install --yes"))
     pcscd = [s for s in health.services if "pcscd" in str(s.get("name", ""))]
     if not pcscd:
-        items.append(CheckItem("pcscd", _("ready.pcscd"), False, _("ready.pcscd.absent"), "deps",
-                               "yubikey-linux deps install", optional=True))
+        items.append(CheckItem("pcscd", _("ready.pcscd"), False, _("ready.pcscd.absent"), "deps:pcscd",
+                               "yubikey-linux deps install --dep pcscd", optional=True))
     else:
         up = any(s.get("active") or s.get("enabled") for s in pcscd)
         items.append(CheckItem("pcscd", _("ready.pcscd"), up, _("ready.pcscd.ok") if up else _("ready.pcscd.off"),
@@ -442,7 +442,8 @@ class AddKeyModel:
                     continue
                 items.append(CheckItem("dep:" + dep, _("support.tool", tool=dep, capability=cap_label(cap)),
                                        st.present, st.location or st.dependency.description,
-                                       None if st.present else "deps", "yubikey-linux deps install"))
+                                       None if st.present else "deps:" + dep,
+                                       "yubikey-linux deps install --dep " + dep))
         items.append(CheckItem("udev", _("ready.udev"), bool(health.udev.ok),
                                _("ready.udev.ok") if health.udev.ok else _("ready.udev.missing"),
                                None if health.udev.ok else "udev", "sudo yubikey-linux udev install --yes"))
@@ -455,7 +456,7 @@ class AddKeyModel:
 
     @staticmethod
     def suggestions(device, usages: Sequence[Usage], ctx) -> List[Suggestion]:
-        """Usages this key can serve, recommended ones first; ready recommended ones are preselected."""
+        """Usages this key can serve, recommended ones first; none is preselected (opt-in)."""
         if device is None:
             return []
         avail = {c.name for c in device.capabilities.items.values() if c.state is CapabilityState.AVAILABLE}
@@ -466,7 +467,7 @@ class AddKeyModel:
         for u in picked:
             st = u.status(ctx).state.value
             out.append(Suggestion(u.id, _(u.title_key), _(u.description_key), st, _("ustate." + st),
-                                  u.id in RECOMMENDED[:5] and st == UsageState.READY.value))
+                                  False))
         return out
 
 
@@ -789,8 +790,8 @@ def prerequisites(u: Usage, ctx) -> List[CheckItem]:
     for dep in u.required_dependencies:
         ok = ctx.deps.present(dep)
         items.append(CheckItem("dep:" + dep, _("prereq.tool", tool=dep), ok,
-                               "" if ok else _("prereq.tool.missing"), None if ok else "deps",
-                               "yubikey-linux deps install"))
+                               "" if ok else _("prereq.tool.missing"), None if ok else "deps:" + dep,
+                               "yubikey-linux deps install --usage " + u.id))
     if u.required_capabilities:
         devs = ctx.devices_with(u.required_capabilities)
         caps = " / ".join(cap_label(c) for c in u.required_capabilities)

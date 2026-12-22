@@ -502,7 +502,7 @@ class SystemPage(Page):
         self.checks.fix_requested.connect(self.win.run_action)
         self.body.addWidget(self.checks)
         bar = QtWidgets.QHBoxLayout()
-        bar.addWidget(button(_("gui.install_missing"), _("system.deps.tip"), lambda: self.win.run_action("deps"),
+        bar.addWidget(button(_("gui.install_missing"), _("deps.on_demand"), lambda: self.win.run_action("deps"),
                              primary=True))
         bar.addWidget(button(_("gui.install_udev"), _("system.udev.tip"), lambda: self.win.run_action("udev")))
         bar.addWidget(button(_("system.recheck"), _("system.recheck.tip"), self.win.refresh_health,

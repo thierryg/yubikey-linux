@@ -4,6 +4,7 @@
 # exits with the number of failures (0 = all good).
 #   validate.sh [installer options]
 set -uo pipefail
+[ $# -gt 0 ] || set -- --groups all   # the installer default is core,gui; validate everything
 INSTALL_OPTS=("$@")
 FAILS=0
 OUT=/tmp/ykl-out

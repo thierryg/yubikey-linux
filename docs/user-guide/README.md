@@ -35,7 +35,8 @@ yubikey-linux doctor
 
 It lists every dependency (present/missing, with the usages that need it),
 whether the udev rules give your session access to the security devices,
-and whether `pcscd` is running. Fix with `yubikey-linux deps install` and
+and whether `pcscd` is running. Fix with `yubikey-linux deps install` (base
+packages; add `--usage ID` for the tools of one usage) and
 `yubikey-linux udev install`. The GUI shows the same in **System readiness**,
 with a **Fix** button per problem.
 
@@ -221,7 +222,7 @@ nothing is configured yet.
 3. **System support**: the tools, udev rules and `pcscd` this key needs,
    each with a **Fix** button (runs in a terminal and asks for your
    password).
-4. **Suggested usages**: the usages this key makes possible, ready ones
+4. **Suggested usages**: the usages this key makes possible, none
    preselected; **Configure selected** opens one usage wizard after
    the other.
 

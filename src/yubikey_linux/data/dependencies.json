@@ -397,6 +397,7 @@
   },
   {
    "id": "opensc",
+   "caution": "opensc-pkcs11 makes the GNOME login screen ask for a smart card when a reader is present",
    "kind": "binary",
    "probe": [
     "opensc-tool",
@@ -1168,6 +1169,7 @@
   },
   {
    "id": "usbguard",
+   "caution": "installing it may start the daemon at once and block every USB device plugged afterwards",
    "kind": "binary",
    "probe": [
     "usbguard"
@@ -1195,6 +1197,7 @@
   },
   {
    "id": "auditctl",
+   "caution": "installing it starts the auditd logging daemon",
    "kind": "binary",
    "probe": [
     "auditctl",

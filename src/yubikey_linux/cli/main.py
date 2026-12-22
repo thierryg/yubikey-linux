@@ -9,7 +9,8 @@ Sub-commands (``yubikey-linux COMMAND --help`` for details)::
     usages                       configurable usages and their state
     usage show|plan|apply|test|revert ID [-o key=value ...]
     wizard [ID]                  interactive guided configuration (terminal)
-    deps check|packages|install  dependency management
+    deps check|packages|install  dependency management (install: base packages only;
+                                 --usage ID, --dep ID or --group G for the rest)
     udev status|install|remove   udev rules
     autostart enable|disable|status
     journal                      applied change sets
@@ -90,7 +91,9 @@ def build_parser() -> argparse.ArgumentParser:
     dp = sub.add_parser("deps", help="dependencies")
     dp.add_argument("action", choices=["check", "packages", "resolve", "install"])
     dp.add_argument("--family", help="override the distribution family (packages)")
-    dp.add_argument("--group", action="append", help="restrict to a group (repeatable)")
+    dp.add_argument("--group", action="append", help="restrict to a group (repeatable; install: 'all' for every group)")
+    dp.add_argument("--usage", action="append", help="install: only what this usage needs (repeatable)")
+    dp.add_argument("--dep", action="append", help="install: only this dependency (repeatable)")
     dp.add_argument("--missing", action="store_true", help="packages: only missing ones")
     dp.add_argument("-y", "--yes", action="store_true")
 
@@ -114,6 +117,10 @@ def build_parser() -> argparse.ArgumentParser:
                    "journal still work)")
     sub.add_parser("tray", help="system tray icon")
     return p
+
+
+#: Harmless groups installed by a bare ``deps install``; everything else is on demand.
+BASE_GROUPS = ("core", "gui")
 
 
 class Cli:
@@ -418,7 +425,9 @@ class Cli:
             self.emit(rep.to_list(), "\n".join(f"{'ok ' if s.present else 'MISSING'} {s.dependency.id}"
                                                for s in rep.statuses))
             return 0 if rep.ok else 1
-        pkgs = rep.packages_to_install(family, a.group) if a.missing or a.action == "install" \
+        if a.action == "install":
+            return self._deps_install(rep, family)
+        pkgs = rep.packages_to_install(family, a.group) if a.missing \
             else self.app.catalog.all_packages(family, a.group)
         if a.action == "packages":
             self.p(dump_json(pkgs) if a.json else "\n".join(pkgs))
@@ -435,22 +444,64 @@ class Cli:
                 (ok if pick else skipped).append(pick or spec)
             for sk in skipped:
                 print(f"yubikey-linux: not available in the configured repositories: {sk}", file=self.err)
+            self._print_cautions([s.dependency for s in rep.missing
+                                  if a.group is None or s.dependency.group in a.group])
             self.p(dump_json({"install": ok, "unavailable": skipped}) if a.json else "\n".join(ok))
             return 0
-        if not pkgs:
+        return 0
+
+    def _deps_install(self, rep, family: str) -> int:
+        """``deps install``: base packages, or exactly the usages/dependencies/groups asked for."""
+        a = self.args
+        if a.usage or a.dep:
+            ids = list(a.dep or [])
+            for i in ids:
+                if rep.by_id(i) is None:
+                    raise ValidationError(f"unknown dependency: {i}")
+            for uid in a.usage or []:
+                ids.extend(self.app.usage(uid).required_dependencies)
+            wanted = rep.missing_among(ids)
+        else:
+            groups = set(a.group or BASE_GROUPS)
+            wanted = [s for s in rep.missing
+                      if "all" in groups or s.dependency.group in groups or s.dependency.required]
+            if not a.group:
+                self.p(_("deps.on_demand"))
+        return self.install_dependencies([s.dependency for s in wanted], family)
+
+    def install_dependencies(self, deps, family: str) -> int:
+        """Show, confirm and install the packages of ``deps``; 0 on success or nothing to do."""
+        from ..core.runner import CommandSpec
+        from ..system.packages import package_manager_for
+        specs = list(dict.fromkeys(p for d in deps for p in d.packages_for(family)))
+        if not specs:
+            unpackaged = [d.id for d in deps]
+            if unpackaged:
+                print(f"yubikey-linux: no package known for: {', '.join(unpackaged)}", file=self.err)
+                return 1
             self.p(_("deps.nothing"))
             return 0
+        self._print_cautions(deps)
         pm = package_manager_for(self.app.distro, self.app.runner)
-        resolved = [pm.resolve(p) for p in pkgs]
-        cmd = pm.install_command(resolved, assume_yes=a.yes)
-        self.p("$ " + " ".join(cmd))
-        if not is_root() and not self.app.dry_run:
-            cmd = elevate_argv(cmd) or cmd
-        if not self.confirm(_("deps.confirm", n=len(resolved))):
+        cmds = [pm.install_command([pm.resolve(p) for p in specs], assume_yes=self.args.yes)]
+        if any(d.id == "pcscd" for d in deps) and self.app.services.status("pcscd.socket", "pcscd").init == "systemd":
+            cmds.append(["systemctl", "enable", "--now", "pcscd.socket"])
+        for cmd in cmds:
+            self.p("$ " + " ".join(cmd))
+        if not self.confirm(_("deps.confirm", n=len(specs))):
             return 1
-        from ..core.runner import CommandSpec
-        r = self.app.runner.run(CommandSpec(cmd, interactive=True, timeout=3600))
-        return r.returncode
+        for cmd in cmds:
+            if not is_root() and not self.app.dry_run:
+                cmd = elevate_argv(cmd) or cmd
+            r = self.app.runner.run(CommandSpec(cmd, interactive=True, timeout=3600))
+            if r.returncode:
+                return r.returncode
+        return 0
+
+    def _print_cautions(self, deps) -> None:
+        for d in deps:
+            if d.caution:
+                print(f"yubikey-linux: warning: {d.id}: {d.caution}", file=self.err)
 
     def cmd_udev(self) -> int:
         from ..system.udev import render_rules

@@ -281,7 +281,7 @@ class PamUsage(Usage):
         if not opts.get("user"):
             raise ValidationError("a user name is required")
         if opts["backend"] == "yubico" and not ctx.deps.present("pam_yubico"):
-            raise ValidationError("pam_yubico is not installed", hint="yubikey-linux deps install")
+            raise ValidationError("pam_yubico is not installed", hint="yubikey-linux deps install --dep pam_yubico")
         for s in opts["services"]:
             if not ctx.exists(self._service_path(s)):
                 raise ValidationError(f"PAM service file not found: {self._service_path(s)}",

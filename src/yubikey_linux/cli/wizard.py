@@ -68,7 +68,15 @@ class TerminalWizard:
         cli.p(f"\n== {_(u.title_key)} ==\n{_(u.description_key)}")
         if st.state is UsageState.MISSING_DEPENDENCY:
             cli.p(cli.c(_("wizard.missing", deps=", ".join(st.missing)), "warn"))
-            if not cli.confirm(_("wizard.continue_anyway")):
+            deps = [s.dependency for s in ctx.deps.missing_among(st.missing)]
+            if any(d.packages_for(app.distro.family) for d in deps):
+                # Only the tools of this usage, and only after confirmation.
+                cli.args.yes = False
+                if cli.install_dependencies(deps, app.distro.family) == 0 and not app.dry_run:
+                    app.dependencies(refresh=True)
+                    ctx = app.context()
+                    st = u.status(ctx)
+            if st.state is UsageState.MISSING_DEPENDENCY and not cli.confirm(_("wizard.continue_anyway")):
                 return 1
         elif st.state is UsageState.NO_DEVICE:
             cli.p(cli.c("; ".join(st.details), "warn"))

@@ -100,7 +100,8 @@ names of the specifications none of whose alternatives is installed.
 ### Where the commands run
 
 * `yubikey-linux deps install` builds the install command for the missing
-  packages, elevates it with `sudo` when needed, asks for confirmation and
+  base packages (or those selected by `--usage`, `--dep` or `--group`), prints
+  the `caution` of packages with side effects, elevates it with `sudo` when needed, asks for confirmation and
   runs it interactively (one-hour timeout).
 * `yubikey-linux deps resolve` is the installer helper: it prints, one per
   line, the missing packages that the configured repositories actually

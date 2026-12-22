@@ -37,6 +37,7 @@ class Dependency:
     required: bool = False
     group: str = "core"
     used_by: Sequence[str] = ()
+    caution: str = ""             # side effect of merely installing the package
 
     def packages_for(self, family: str) -> List[str]:
         """Package specifications for ``family`` (may contain ``a|b`` alternatives)."""
@@ -93,6 +94,11 @@ class DependencyReport:
         """Missing dependencies used by ``usage``."""
         return [s for s in self.missing if usage in s.dependency.used_by]
 
+    def missing_among(self, ids: Iterable[str]) -> List[DependencyStatus]:
+        """Missing dependencies among ``ids`` (exactly these, nothing implied)."""
+        wanted = set(ids)
+        return [s for s in self.missing if s.dependency.id in wanted]
+
     def packages_to_install(self, family: str, groups: Optional[Iterable[str]] = None) -> List[str]:
         """Package specifications covering missing dependencies (deduplicated)."""
         groups = set(groups) if groups else None
@@ -120,7 +126,7 @@ class DependencyCatalog:
             Dependency(id=d["id"], kind=d["kind"], probe=tuple(d["probe"]),
                        description=d["description"], packages=d["packages"],
                        required=d.get("required", False), group=d.get("group", "core"),
-                       used_by=tuple(d.get("used_by", ())))
+                       used_by=tuple(d.get("used_by", ())), caution=d.get("caution", ""))
             for d in raw["dependencies"]]
 
     def get(self, dep_id: str) -> Dependency:

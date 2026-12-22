@@ -43,7 +43,7 @@ renderer, JSON output and colors.
 | `deps check` | `deps()` | Same table as `doctor` |
 | `deps packages [--family F] [--group G] [--missing]` | `deps().packages_to_install` or the catalogue | Package names for a family |
 | `deps resolve --family F --group G` | catalogue | Package list used by `install.sh` |
-| `deps install [-y]` | `install_packages` | Installs missing packages with the distribution's package manager (root) |
+| `deps install [--usage ID] [--dep ID] [--group G] [-y]` | `install_dependencies` | Installs the base packages (`core`, `gui`), or only what the given usages, dependencies or groups need (`--group all` for everything), with the distribution's package manager (root) |
 | `udev status`, `install`, `remove`, `render` | `udev` manager | State, install or remove the generated rules (root), or print them |
 | `autostart enable`, `disable`, `status` | `AutostartManager` | Tray autostart entry |
 | `journal [--all] [--revert-all]` | `journal`, `revert()` | Active (or all) transactions; `--revert-all` reverts every active one |
@@ -180,8 +180,8 @@ appended to the score history (`~/.local/state/yubikey-linux/score-history.json`
 mode 0600, last 60 runs). `AdvancedSetupDialog` (catalogue button, or
 `--advanced`) proposes the recommended sequence `fido2`, `openpgp`, `pam`,
 `sudo-hardening`, `lock-on-removal`, `ssh`, `git-signing`, `sshd-hardening`,
-`browser`, `sysctl-hardening`, `audit-rules`, `usbguard`, preselects the
-first six that are ready, then opens one wizard per selected usage.
+`browser`, `sysctl-hardening`, `audit-rules`, `usbguard`, preselects none
+(opt-in), then opens one wizard per selected usage.
 
 ### User device definitions
 

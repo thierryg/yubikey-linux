@@ -308,6 +308,8 @@ class MainWindow(QtWidgets.QMainWindow):
         cmds = {"deps": ["yubikey-linux", "deps", "install"],
                 "udev": ["yubikey-linux", "udev", "install", "--yes"],
                 "pcscd": ["sudo", "systemctl", "enable", "--now", "pcscd.socket"]}
+        if action.startswith("deps:"):
+            cmds[action] = cmds["deps"] + ["--dep", action[5:]]
         if action in cmds:
             run_in_terminal(cmds[action])
             self.app.dependencies(refresh=True)

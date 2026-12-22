@@ -247,7 +247,7 @@ def test_add_key_support_items():
     d.usb = _usb([UsbInterface(0, 0x0B, 0, 0)])
     h = _health(missing=["ykman"], services=[{"name": "pcscd", "active": False}])
     items = {i.id: i for i in pm.AddKeyModel.support_items(d, h)}
-    assert not items["dep:ykman"].ok and items["dep:ykman"].action == "deps"
+    assert not items["dep:ykman"].ok and items["dep:ykman"].action == "deps:ykman"
     assert "PIV" in items["dep:ykman"].label
     assert items["udev"].ok and not items["pcscd"].ok
     assert pm.AddKeyModel.support_items(None, h) == [] and pm.AddKeyModel.support_items(d, None) == []
@@ -259,7 +259,7 @@ def test_add_key_suggestions(tmp_path):
     s = pm.AddKeyModel.suggestions(d, default_usages().all(), c)
     ids = [x.id for x in s]
     assert ids[:2] == ["fido2", "pam"] and "openpgp" not in ids and "sysctl-hardening" not in ids
-    assert s[0].preselected and s[0].state == "ready"
+    assert s[0].state == "ready" and not any(x.preselected for x in s)      # opt-in
     assert pm.AddKeyModel.suggestions(None, [], c) == []
 
 
@@ -360,7 +360,7 @@ def test_prerequisites(tmp_path):
     c = ctx(tmp_path, present=["pam_u2f"], missing=["pamu2fcfg"])
     items = {i.id: i for i in pm.prerequisites(PamUsage(), c)}
     assert items["distro"].ok and items["dep:pam_u2f"].ok
-    assert not items["dep:pamu2fcfg"].ok and items["dep:pamu2fcfg"].action == "deps"
+    assert not items["dep:pamu2fcfg"].ok and items["dep:pamu2fcfg"].action == "deps:pamu2fcfg"
     assert not items["key"].ok and items["key"].action == "plug"
     c2 = ctx(tmp_path, devices=[device(["fido2"])], present=["pam_u2f", "pamu2fcfg"])
     assert all(i.ok for i in pm.prerequisites(PamUsage(), c2))

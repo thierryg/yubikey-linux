@@ -21,12 +21,12 @@ truth for both.
 | Option | Default | Effect |
 |---|---|---|
 | `-y`, `--yes` | ask | Non-interactive: every question takes its default |
-| `--groups LIST` | all groups | Dependency groups to install (`core`, `gui`, `yubikey`, `openpgp`, `smartcard`, `fido`, `pam`, `ssh`, `git`, `luks`, `tpm`, `web`, `platform`, `network`, `devsecops`, `hardening`) |
+| `--groups LIST` | `core,gui` | Dependency groups to install, or `all`; security features are opt-in (`core`, `gui`, `yubikey`, `openpgp`, `smartcard`, `fido`, `pam`, `ssh`, `git`, `luks`, `tpm`, `web`, `platform`, `network`, `devsecops`, `hardening`) |
 | `--minimal` | | Only the `core` group |
 | `--no-deps` | | Do not install packages |
 | `--no-gui` | | Skip the Qt dependencies, the GUI and tray launchers, the desktop entry and autostart |
-| `--autostart yes, no or ask` | `ask` | Tray icon at login for the invoking user |
-| `--start yes, no or ask` | `ask` | Start the tray and open the GUI at the end (graphical sessions only) |
+| `--autostart yes, no or ask` | `no` | Tray icon at login for the invoking user |
+| `--start yes, no or ask` | `no` | Start the tray and open the GUI at the end (graphical sessions only) |
 | `--prefix DIR` | `/opt/yubikey-linux` | Application directory |
 | `--dry-run` | | Print every action (`[dry-run] ...`), change nothing, write no manifest and no log |
 | `--force` | | Continue on an unknown distribution, without dependencies |
@@ -51,10 +51,10 @@ default, so the script never blocks in automation.
 | 4 | `install_application` | Refuse an existing prefix without the `.yubikey-linux` marker; copy `src/yubikey_linux` with `tar --exclude=__pycache__ --exclude='*.pyc'`; directories 0755, files 0644; write the marker (install date, version), the license and `uninstall.sh`; generate the launchers `yubikey-linux`, `yubikey-linux-gui` and `yubikey-linux-tray` in `PREFIX/bin` (they set `PYTHONPATH=PREFIX/lib` and `PYTHONDONTWRITEBYTECODE=1` and run `python3 -B -m yubikey_linux`) and symlink them into `/usr/local/bin`; generate the root launcher `PREFIX/bin/yubikey-linux-root` (same environment, no sub-command), which is both the program of the polkit action and the command `root_command` re-executes under `sudo` or `pkexec` |
 | 5 | `install_dependencies` | RHEL family: enable CodeReady Builder (RHEL, through `subscription-manager`) or CRB/PowerTools (clones), and EPEL; refresh metadata; `ykl deps resolve --family F --group G...` lists the missing packages; on GNOME add the AppIndicator extension; ask; install in bulk, then one by one if the bulk transaction fails (one unavailable package must not block the others); record the packages actually installed |
 | 6 | `install_system_files` | Render the udev rules from the knowledge base (fallback: the static copy in `data/udev/`) to `/etc/udev/rules.d/70-yubikey-linux.rules`, reload and trigger `hidraw` and `usb`; polkit policy (prefix substituted); SVG icon and icon cache; desktop entry; systemd user unit for the API |
-| 7 | `enable_services` | `systemctl enable --now pcscd.socket` when it is not yet enabled (systemd), or `rc-update add pcscd default` (OpenRC); nothing in a container without an init system |
-| 8 | `configure_autostart` | Ask, then run `yubikey-linux autostart enable` as the invoking user through `runuser`, with `HOME`, `XDG_RUNTIME_DIR`, the session bus and display variables |
+| 7 | `enable_services` | Only when the `yubikey`, `openpgp` or `smartcard` group is selected: `systemctl enable --now pcscd.socket` when it is not yet enabled (systemd), or `rc-update add pcscd default` (OpenRC); nothing in a container without an init system |
+| 8 | `configure_autostart` | Only with `--autostart yes` (or `ask`): run `yubikey-linux autostart enable` as the invoking user through `runuser`, with `HOME`, `XDG_RUNTIME_DIR`, the session bus and display variables |
 | 9 | self check | `yubikey-linux doctor`, indented in the output |
-| 10 | `final_launch` | In a graphical session, ask, then start the tray and the GUI as the user (`setsid -f`) |
+| 10 | `final_launch` | Only with `--start yes` (or `ask`), in a graphical session: start the tray and the GUI as the user (`setsid -f`) |
 
 Every command goes through `run`, which logs it to
 `/var/log/yubikey-linux-install.log` and prints it instead of running it in

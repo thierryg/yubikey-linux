@@ -165,8 +165,8 @@ class UsageWizard(QtWidgets.QDialog):
         return page
 
     def _fix(self, action: str) -> None:
-        if action == "deps":
-            run_in_terminal(["yubikey-linux", "deps", "install"])
+        if action.startswith("deps"):
+            run_in_terminal(["yubikey-linux", "deps", "install", "--usage", self.usage.id])
             self.app.dependencies(refresh=True)
             self.ctx = self.app.context()
             self.prereq.set_items(prerequisites(self.usage, self.ctx))
@@ -470,7 +470,7 @@ class AdvancedSetupDialog(QtWidgets.QDialog):
             it = QtWidgets.QListWidgetItem(f"{_(u.title_key)}   [{_('ustate.' + st)}]")
             it.setData(256, uid)
             it.setFlags(it.flags() | flag)
-            pre = (uid in (preselect or [])) or (preselect is None and st == "ready" and uid in self.RECOMMENDED[:6])
+            pre = uid in (preselect or [])      # opt-in: nothing is ticked for the user
             it.setCheckState(st_enum.Checked if pre else st_enum.Unchecked)
             it.setToolTip(_(u.description_key))
             self.list.addItem(it)

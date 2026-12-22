@@ -7,7 +7,7 @@ import sys
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from helpers_usages import (DEBIAN_SUDO, FakeApp, FakeArgs, TEST_USER, device, english_translator,  # noqa: E402,F401
+from helpers_usages import (DEBIAN_SUDO, FakeApp, FakeArgs, TEST_USER, device, distro, english_translator,  # noqa: E402,F401
                             stream)
 
 from yubikey_linux import __version__  # noqa: E402
@@ -16,6 +16,7 @@ from yubikey_linux.audit.model import AuditReport, Finding, Severity, Status  # 
 from yubikey_linux.cli import main as climain  # noqa: E402
 from yubikey_linux.i18n import _  # noqa: E402
 from yubikey_linux.core import errors as E  # noqa: E402
+from yubikey_linux.core.runner import DryRunRunner  # noqa: E402
 from yubikey_linux.core.transaction import Journal  # noqa: E402
 from yubikey_linux.devices.model import ProviderReport  # noqa: E402
 from yubikey_linux.system.dependencies import Dependency, DependencyReport, DependencyStatus  # noqa: E402
@@ -585,3 +586,36 @@ def test_cmd_deps_packages(app, argv, expected):
     assert rc == 0 and out.split() == expected
     rc, out = run_cli(_deps_app(app), ["--json"] + argv)
     assert json.loads(out) == expected
+
+
+# ---------------------------------------------------------------- deps install: on demand
+def _on_demand_app(app):
+    from types import SimpleNamespace
+    def dep(i, group, caution=""):
+        return DependencyStatus(Dependency(i, "binary", (i,), i, {"debian": ["pkg-" + i]}, group=group,
+                                           caution=caution), False)
+    rep = DependencyReport([dep("pyqt", "gui"), dep("pam_u2f", "pam"), dep("pamu2fcfg", "pam"),
+                            dep("usbguard", "hardening", "blocks USB")])
+    app.dependencies = lambda refresh=False: rep
+    app.distro = distro("debian")
+    app.dry_run = True
+    app.runner = DryRunRunner()
+    app.services = SimpleNamespace(status=lambda *a: SimpleNamespace(init="systemd"))
+    return app
+
+
+@pytest.mark.parametrize("args,expected", [
+    ([], {"pkg-pyqt"}),
+    (["--usage", "pam"], {"pkg-pam_u2f", "pkg-pamu2fcfg"}),
+    (["--dep", "usbguard"], {"pkg-usbguard"}),
+    (["--group", "hardening"], {"pkg-usbguard"}),
+    (["--group", "all"], {"pkg-pyqt", "pkg-pam_u2f", "pkg-pamu2fcfg", "pkg-usbguard"})])
+def test_deps_install_is_on_demand(app, args, expected):
+    rc, out = run_cli(_on_demand_app(app), ["deps", "install", "-y"] + args)
+    line = next(x for x in out.splitlines() if x.startswith("$ "))
+    assert rc == 0 and {w for w in line.split() if w.startswith("pkg-")} == expected
+
+
+def test_deps_install_unknown_dependency(app):
+    with pytest.raises(E.ValidationError, match="nope"):
+        run_cli(_on_demand_app(app), ["deps", "install", "-y", "--dep", "nope"])

@@ -82,7 +82,8 @@ history and a guided Fix; the contextual help panel is open on the right.
 
 ```bash
 git clone <this repository> && cd yubikey-linux
-sudo scripts/install.sh            # detects the distribution and desktop, installs dependencies
+sudo scripts/install.sh            # core and GUI only, nothing else is enabled
+sudo scripts/install.sh --groups core,gui,yubikey,openpgp,smartcard   # opt in to more (or --groups all)
 yubikey-linux doctor               # dependencies, udev rules, pcscd
 yubikey-linux devices              # what is plugged and what it can do
 yubikey-linux audit                # security dashboard
