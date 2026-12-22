@@ -75,7 +75,7 @@ class Application:
                  sysfs_usb: str = "/sys/bus/usb/devices", sysfs_tpm: str = "/sys/class/tpm",
                  os_release: Optional[str] = None, usages: Optional[UsageRegistry] = None,
                  providers: Optional[ProviderRegistry] = None, journal_path: Optional[Path] = None,
-                 dry_run: bool = False) -> None:
+                 dry_run: bool = False, user_device_dirs: Optional[List[Path]] = None) -> None:
         real = runner or SubprocessRunner()
         self.dry_run = dry_run
         self.runner: CommandRunner = DryRunRunner(real) if dry_run else real
@@ -86,7 +86,9 @@ class Application:
         set_translator(self.translator)
         self.bus = EventBus()
         self.distro = detect_distro(os_release)
-        self.kb = KnowledgeBase.load()
+        from .devices.userdefs import default_dirs
+        self.user_device_dirs: List[Path] = list(user_device_dirs) if user_device_dirs is not None else default_dirs()
+        self.kb = KnowledgeBase.load_with_user(self.user_device_dirs)
         self.enumerator = UsbEnumerator(sysfs_usb)
         reg = providers or default_registry()
         reg.load_entry_points()
@@ -150,6 +152,20 @@ class Application:
     def device(self, device_id: str) -> Optional[SecurityDevice]:
         """One device by id/serial."""
         return self.inventory.find(device_id)
+
+    def device_store(self):
+        """Writable store of the operator's own device definitions (last ``devices.d``)."""
+        from .devices.userdefs import UserDeviceStore
+        return UserDeviceStore(self.user_device_dirs[-1] if self.user_device_dirs else None)
+
+    def reload_knowledge(self) -> KnowledgeBase:
+        """Reload the knowledge base (after a user definition changed) and forget cached identifications."""
+        self.kb = KnowledgeBase.load_with_user(self.user_device_dirs)
+        self.inventory.kb = self.kb
+        self.inventory.chain = IdentificationChain(self.kb)
+        with self.inventory._lock:
+            self.inventory._cache.clear()
+        return self.kb
 
     # ---- usages ----------------------------------------------------------
     def context(self, devices: Optional[List[SecurityDevice]] = None, user: Optional[str] = None) -> UsageContext:

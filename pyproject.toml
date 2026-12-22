@@ -41,7 +41,7 @@ yubikey-linux-tray = "yubikey_linux.cli.main:tray_main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-yubikey_linux = ["data/*.json", "data/*.svg", "i18n/locales/*.json"]
+yubikey_linux = ["data/*.json", "data/*.svg", "data/icons/*.svg", "i18n/locales/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests/unit"]

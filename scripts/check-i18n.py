@@ -26,8 +26,15 @@ def main() -> int:
             continue
         data = json.loads(path.read_text(encoding="utf-8"))
         errors = []
-        if set(data) != set(en):
-            errors.append(f"missing={sorted(set(en) - set(data))} extra={sorted(set(data) - set(en))}")
+        # extra plural forms (Russian ``.few`` / ``.many``) are allowed where English has ``.other``
+        extra = {k for k in set(data) - set(en)
+                 if not (k.rsplit(".", 1)[-1] in ("few", "many") and k.rsplit(".", 1)[0] + ".other" in en)}
+        if set(en) - set(data) or extra:
+            errors.append(f"missing={sorted(set(en) - set(data))} extra={sorted(extra)}")
+        for key in set(data) - set(en) - extra:
+            ref = en[key.rsplit(".", 1)[0] + ".other"]
+            if placeholders(data[key]) != placeholders(ref):
+                errors.append(f"{key}: placeholders {placeholders(data[key])} != {placeholders(ref)}")
         for key, ref in en.items():
             if key in data:
                 if placeholders(data[key]) != placeholders(ref):

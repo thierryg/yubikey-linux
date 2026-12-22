@@ -767,6 +767,34 @@
    "confidence": "atr"
   },
   {
+   "id": "arduino-hsm",
+   "vendor": "arduino-hsm (open hardware)",
+   "model": "Portenta H7 + NXP SE050C2 (DIY prototype)",
+   "category": "security_key",
+   "match": {
+    "vid": "1209",
+    "pid": "0001",
+    "product_regex": "(?i)arduino-hsm"
+   },
+   "usb_interfaces": [
+    "fido",
+    "otp",
+    "ccid"
+   ],
+   "capabilities": [
+    "fido2",
+    "fido_u2f",
+    "openpgp",
+    "piv",
+    "oath_totp",
+    "oath_hotp",
+    "challenge_response",
+    "otp_yubico"
+   ],
+   "confidence": "vidpid",
+   "notes": "Companion open-hardware project (USB product string 'arduino-hsm Portenta H7 SE050 FIDO+CCID'). Uncertified DIY prototype for development and education only: do not protect production secrets with it. 1209:0001 is the pid.codes test PID shared by other development boards, so the product string must match too."
+  },
+  {
    "id": "rp2040-se050-oshw",
    "vendor": "Open hardware",
    "model": "RP2040 + NXP SE050 USB HSM (project prototype)",

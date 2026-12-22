@@ -134,42 +134,107 @@ core never imports Qt; only `cli/main.py` imports the GUI lazily for the
 
 ### MVVM split
 
+Widgets only render and forward events; every decision (what to show, in
+which order, with which state and text) is in Qt-free modules that the unit
+tests exercise without a display.
+
 | Layer | Module | Content | Tested without Qt |
 |---|---|---|---|
-| View model | `gui/viewmodels.py` | `WizardModel` (option values, visibility, raw options, CLI arguments), `DashboardModel`, `device_rows`, `usage_rows`, `device_details` (HTML), color tables | yes |
-| View | `gui/main_window.py`, `gui/wizard.py` | Widgets, signals, dialogs | no |
+| Navigation | `gui/navigation.py` | `PAGES` (id, icon, sidebar flag), `ALIASES` of the old page names, `resolve_page`, `page_header` (title, subtitle, purpose, numbered "What you can do here" steps) | yes |
+| Help content | `gui/helpcontent.py` | `help_html(context)` (what / why / how / risks per page and wizard step, falling back to the page), glossary, FAQ, getting started, documentation links | yes |
+| Page view models | `gui/pagemodels.py` | `OverviewModel` (key cards, configured usages from the journal, readiness checklist, score and top 3 actions), `AddKeyModel` (selection, interfaces, system support, suggested usages), `NewDeviceModel` (USB choices, entry, validation, warnings, udev preview, JSON), `catalog` (categories, search, per-key compatibility badges), `prerequisites`, `option_problems`, `PlanReview`, `result_lines`, `audit_groups`, `ScoreHistory`, `history_rows`, badges (text + symbol + color) | yes |
+| Usage view model | `gui/viewmodels.py` | `WizardModel` (option values, visibility, raw options, CLI arguments without secrets), `device_details` (HTML), color tables | yes |
+| Widgets | `gui/widgets.py` | Theme-aware style sheet, `FlowLayout`, `BadgeLabel`/`BadgeRow`, `Card`, `CtaCard`, `PageHeaderWidget`, `HelpPanel`, `CheckList`, `StepBar`, `StepWizard`, `EmptyState` | no |
+| Views | `gui/main_window.py`, `gui/pages.py`, `gui/wizards.py`, `gui/wizard.py` | Window, pages, page wizards, usage wizard dialog | no |
 | Helper | `gui/terminal.py` | Terminal emulator selection | yes |
 
 ### Main window
 
-| Tab | Content | Actions |
+`MainWindow` has a sidebar (icon, title, subtitle per page; `Alt+1`..`Alt+9`),
+a stack of pages in a splitter with the collapsible contextual **help
+panel** (toolbar **Help** button or **F1**), a **Refresh** action (**F5**) and
+a status bar (keys, configured usages, score, readiness, last refresh).
+Every page has the same header: title, purpose and a numbered guide. The
+help panel follows the page and, inside wizards, the current step
+(`help.<page>.<step>` with a fallback to `help.<page>`). Only the visible
+page is refreshed after a probe.
+
+| Page (`--page`) | Content | Actions |
 |---|---|---|
-| Dashboard | Score (colored), grade, domain table, findings (failed and warned first) | Double-click a finding with a usage: open its wizard; refresh |
-| Devices | Device table; "lsusb (all USB devices)" check box; HTML details of the selected device (capabilities, objects, advisories, notes) | Refresh (forces a new probe) |
-| Usages | Usage table with state colors and details | Configure (wizard), Test (results dialog), Revert (runs the CLI revert in a terminal) |
-| Health | Dependencies, udev rules, services, issues | Install missing dependencies (`yubikey-linux deps install`, which confirms in the terminal) and the udev rules (`udev install --yes`), both in a terminal |
-| Journal | Transactions (id, usage, time, summary, state) | Refresh |
-| Settings | Language, tray autostart, advanced mode, notifications, refresh interval (0.5 to 60 s) | Save (persists `Settings`, updates the monitor interval and the autostart entry) |
+| Overview (`overview`; aliases `dashboard`, `summary`, `home`) | Key cards with capability badges, configured usages, system readiness, score, grade and the top 3 actions, empty states | Add a key, add a usage, run the security check, fix the system; per-action **Fix** |
+| Add a key (`add-key`) | Wizard: plug in, identify (interfaces, capabilities, legend), system support, suggested usages | **Fix** per missing tool / udev / pcscd (terminal); unknown key → New device support; configure the selected usages one after the other |
+| New device support (`new-device`, alias `add-device`; not in the sidebar) | Wizard: pick a USB device, describe it, protocols, review (JSON + udev rule) | Save to `devices.d` and reload the knowledge base, export the definition, install the udev rules |
+| Add a usage (`add-usage`; aliases `usages`, `catalog`) | Catalogue by category with search, "possible now" filter, requirements and per-key compatibility badges | **Set up...** (usage wizard), advanced guided setup |
+| Installed usages (`installed`) | One card per configured usage (from the journal): date, change sets, keys, test command | Test, Details, Reconfigure, Revert (confirmation, then `usage revert ID --yes` in a terminal) |
+| Keys (`keys`; alias `devices`) | Device list ("all USB devices" option), HTML details | Refresh (forces a new probe), add support for an unknown device |
+| Security check (`audit`; alias `security`) | Score, grade, score history trend, findings grouped by domain (failed first), finding explanation | "Only problems" filter, run again, **Fix...** opens the usage that fixes the finding |
+| System readiness (`system`; alias `health`) | Checklist of dependencies, udev rules, services, with the exact command | **Fix** per item (terminal) |
+| History (`history`; alias `journal`) | Journal entries, newest first, with their changes as child rows | Show / hide reverted entries |
+| Settings (`settings`) | Language, tray autostart, notifications, refresh interval, advanced mode, local API port and token (password field with **Reveal**), user device definitions and their errors | Save, create a token |
+| Help (`help`) | Getting started, glossary, FAQ, about | - |
 
 The window subscribes to `DEVICES_REFRESHED` on the event bus and re-emits
-it through a Qt signal, so the device and usage tabs refresh in the GUI
-thread when a key is plugged; it starts the `DeviceMonitor`.
-`AdvancedSetupDialog` (menu, or `--advanced`) proposes the recommended
-sequence `fido2`, `openpgp`, `pam`, `sudo-hardening`, `lock-on-removal`,
-`ssh`, `git-signing`, `sshd-hardening`, `browser`, `sysctl-hardening`,
-`audit-rules`, `usbguard`, preselects the first six that are ready, then
-opens one wizard per selected usage.
+it through a Qt signal, so the pages refresh in the GUI thread when a key
+is plugged; it starts the `DeviceMonitor`. Each security check run is
+appended to the score history (`~/.local/state/yubikey-linux/score-history.json`,
+mode 0600, last 60 runs). `AdvancedSetupDialog` (catalogue button, or
+`--advanced`) proposes the recommended sequence `fido2`, `openpgp`, `pam`,
+`sudo-hardening`, `lock-on-removal`, `ssh`, `git-signing`, `sshd-hardening`,
+`browser`, `sysctl-hardening`, `audit-rules`, `usbguard`, preselects the
+first six that are ready, then opens one wizard per selected usage.
+
+### User device definitions
+
+`devices/userdefs.py` adds definitions without changing the package:
+`~/.config/yubikey-linux/devices.d/*.json` (the invoking user's, even under
+sudo or pkexec) and `/etc/yubikey-linux/devices.d/*.json`. A file holds one
+entry or `{"devices": [...]}`; `KnowledgeBase.load_with_user` validates each
+entry against the full schema (`validate_entry`), prepends new ids,
+replaces a built-in entry with the same id, lets a later directory win and
+reports invalid files in `user_errors` instead of failing.
+`Application.reload_knowledge()` applies a new definition without a
+restart. VID:PID entries with a `product_regex` are preferred to plain
+VID:PID entries and only match when the product string matches; this is
+how the `arduino-hsm` prototype on the shared `1209:0001` test PID wins
+over the generic SE050 product rule.
+
+An entry may set `udev_access` (`hidraw`, the default of the built-in
+entries; `usb_device`; or `none`), which `render_rules` honours. The New
+device wizard computes it in `NewDeviceModel.udev_access()`: `none` for FIDO
+and CCID devices (generic security-token rule, `pcscd`), `usb_device` for
+vendor-class devices, and `hidraw` only for safe devices that need it. A
+device exposing a HID boot keyboard or mouse (class 03, subclass 01,
+protocol 01/02), or no FIDO / CCID / vendor interface, is flagged by
+`input_risk()`; its hidraw nodes are opened only after the explicit
+confirmation (`allow_raw_hid`), because a `uaccess` rule on a keyboard lets
+every process of the session read keystrokes.
+
+### Translated content
+
+Audit checks and usage options declare English texts in code (they also feed
+the CLI, the API and the JSON reports). `i18n/content.py` translates them for
+the GUI by derived keys: `audit.check.<id>.title` / `.fix`,
+`opt.<usage>.<option>.label` / `.help` and `opt.<usage>.<option>.c.<value>`
+(human labels of choice values; technical values such as `sudo` or `ECCP256`
+have none and are shown as is). A text is translated only when the English
+catalog still holds exactly the text found in the code, so a text built at
+run time or changed later is never replaced by a stale translation. Booleans
+are shown as the localized "enabled" / "disabled". Plural-sensitive messages
+use `ngettext(key, count)` with `.one` / `.other` keys (Russian adds `.few` /
+`.many`; `plural_form()` holds the rules of the 11 languages).
 
 ### Usage wizard
 
-`UsageWizard` (a `QWizard`) has four pages:
+`UsageWizard` is a dialog built on `StepWizard` (step bar, Back / Next,
+per-step validation) with its own help panel (**?** / **F1**):
 
-| Page | Content |
+| Step | Content |
 |---|---|
-| Introduction | Title, description, state, missing dependencies, matching devices |
-| Options | One widget per visible `OptionSpec` (line edit, password field, check box, combo box, checkable list, spin box); changing a choice or a boolean rebuilds the form so `depends_on` options appear or disappear; advanced options only in advanced mode |
-| Plan | `Plan.render()`, unified diffs, warnings, manual steps, and a note when the plan needs root or a terminal |
-| Result | Outcome, transaction id or error, test results |
+| Introduction | Title, description, state, prerequisites checklist (distribution, tools, compatible key, each with **Fix**), main risk of the usage |
+| Options | One widget per visible `OptionSpec` (line edit, password field for secrets, check box, combo box, checkable list, spin box) with help, default value and an inline error; changing a choice or a boolean rebuilds the form so `depends_on` options appear or disappear; advanced options only in advanced mode; Next is refused while a field is invalid |
+| Review the changes | `PlanReview`: how it will run (directly or in a terminal, root or not), files with diffs, commands, manual steps, warnings, the rollback guarantee |
+| Apply | Progress, then the outcome, transaction id or error |
+| Test & finish | Test results, what changed, the test and revert commands, **Open history** |
 
 `_apply` decides how the plan runs:
 
@@ -213,12 +278,13 @@ When no emulator is found the GUI shows the command to run by hand (status
 
 | Menu entry | Action |
 |---|---|
-| Open | Start the GUI (`python -m yubikey_linux gui`) in a new session (`Popen(start_new_session=True)`) |
+| Overview | Start the GUI (`python -m yubikey_linux gui`) in a new session (`Popen(start_new_session=True)`) |
+| Add a key / Add a usage / Installed usages | Start the GUI with `--page add-key`, `--page add-usage`, `--page installed` |
+| Security check | Start the GUI with `--page audit` |
+| Devices | Submenu with the plugged security devices (`devices(probe=False)`: no tool spawned); an entry opens the Keys page |
+| System readiness | Start the GUI with `--page system` |
 | Advanced setup | Start the GUI with `--advanced` |
-| Security dashboard | Start the GUI with `--page dashboard` |
-| Devices | Submenu with the plugged security devices (`devices(probe=False)`: no tool spawned); an entry opens the devices page |
 | Refresh | Rebuild the menu |
-| Health | Start the GUI with `--page health` |
 | Quit | Quit the tray |
 
 A left click (activation `Trigger`) opens the GUI. The tray subscribes to

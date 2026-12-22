@@ -1,0 +1,35 @@
+arduino-hsm
+Copyright (c) 2026 arduino-hsm contributors
+Licensed under the MIT License (see LICENSE).
+
+This product includes software and data from third parties:
+
+1. NXP Plug & Trust middleware (https://github.com/NXP/plug-and-trust)
+   License: BSD-3-Clause, full text in
+   third_party/licenses/NXP-plug-and-trust-BSD-3-Clause.txt
+   Copyright 2018,2024 NXP; Copyright 2019-2020,2024-2025 NXP;
+   Copyright 2019,2020,2024 NXP
+   Used in:
+   - firmware/arduino-hsm/src/portenta/se05x_ext.{h,cpp}: SE05x APDU
+     encodings ported from hostlib/hostLib/se05x_03_xx_xx/se05x_APDU_impl.h
+     and constant values from se05x_enums.h.
+   - firmware/arduino-hsm/src/portenta/se05x_curves.h: elliptic-curve
+     domain parameter tables from hostlib/hostLib/inc/se05x_ecc_curves_values.h.
+
+2. Arduino_SE05X library (https://github.com/arduino-libraries/Arduino_SE05X)
+   License: the repository LICENSE file is MPL-2.0 while the Arduino source
+   headers (e.g. src/SE05X.h) state LGPL-2.1-or-later; the bundled NXP
+   "Plug and Trust Nano" layer is Apache-2.0. It is a build dependency of the Portenta
+   firmware and is not redistributed here, except that
+   tests/board-stubs/Arduino_SE05X.h (a host-only API stub used for syntax
+   checking) copies type definitions and prototypes of that NXP layer:
+   Copyright 2021,2022,2024,2026 NXP, SPDX-License-Identifier: Apache-2.0
+   (https://www.apache.org/licenses/LICENSE-2.0).
+
+3. Arduino mbed core (ArduinoCore-mbed) and Mbed OS
+   Licenses: per-file headers, LGPL-2.1 for Arduino files and Apache-2.0
+   for Mbed OS and Mbed-derived files (including
+   cores/arduino/USB/PluggableUSBDevice.h). Build
+   dependencies, not redistributed. tests/board-stubs/ contains API stub
+   headers whose declarations are copied from those headers, for host
+   syntax checking only.

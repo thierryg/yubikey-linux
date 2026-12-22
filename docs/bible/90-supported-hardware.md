@@ -148,6 +148,7 @@ source is merged, a more informative state (`unavailable`, `unsupported`,
 | Yubico | YubiKey Plus (OTP+FIDO) | `1050:0410` | otp, fido | `otp_yubico`, `challenge_response`, `fido_u2f` | vidpid | - |
 | Nitrokey | Nitrokey 3 (A/C, mini, NFC) | `20a0:42b2` | fido, ccid | `fido_u2f`, `fido2`, `openpgp`, `piv`, `oath_totp`, `oath_hotp`, `pkcs11` | vidpid | OpenPGP, PIV and OATH availability depends on the firmware release (opcard / piv-authenticator / secrets app). |
 | Yubico | YubiKey (CCID interface, identified by ATR) | ATR regex `597562694B6579` | ccid | `openpgp`, `piv`, `oath_totp`, `oath_hotp`, `pkcs11` | atr | The ATR historical bytes carry the ASCII marker 'YubiKey'. |
+| arduino-hsm (open hardware) | Portenta H7 + NXP SE050C2 (DIY prototype) | `1209:0001` + product regex `(?i)arduino-hsm` | fido, otp, ccid | `fido2`, `fido_u2f`, `openpgp`, `piv`, `oath_totp`, `oath_hotp`, `challenge_response`, `otp_yubico` | vidpid | Uncertified DIY prototype (companion `arduino-hsm` project). `1209:0001` is the shared pid.codes test PID, so the entry only matches when the USB product string contains `arduino-hsm`; it takes precedence over the generic SE050 rule. |
 
 ### Authentication device (FIDO2 / U2F / OTP) (`authentication_device`)
 
@@ -215,6 +216,7 @@ No static entry: devices of this category are recognized at run time (see the ma
 | Google Titan (Feitian-built, `096e:0858`) | Listed with U2F only; probe with `fido2-token -I` for FIDO2 support |
 | OnlyKey `1d50:60fc` | Category `secret_manager`; the OpenMoko VID is shared by many open projects, the PID identifies OnlyKey |
 | RP2040 + SE050 prototype | Reserved for the companion open-hardware device (see the open-hardware chapter); capabilities are reported by the device itself |
+| arduino-hsm `1209:0001` | Matches only with the product string `arduino-hsm Portenta H7 SE050 FIDO+CCID` (FIDO HID + keyboard HID + CCID); another board on the shared test PID falls back to the vendor or product rules. Not certified (FIDO Alliance, FIPS, CC): for experiments, not production secrets |
 
 ## Adding a device
 
@@ -226,6 +228,17 @@ No static entry: devices of this category are recognized at run time (see the ma
 3. Set `confidence` to how the entry was established, and document any
    firmware dependency in `notes`.
 4. Run the test suite; the knowledge base is validated at load time.
+
+Without editing the package, a user definition does the same: the GUI
+**New device** wizard (or a hand-written JSON file) stores one entry per file
+in `~/.config/yubikey-linux/devices.d/<id>.json` (system-wide:
+`/etc/yubikey-linux/devices.d/`). These files use the same schema, are
+validated at start-up (invalid files are reported in **Settings**, never
+fatal), add new ids in front of the built-in entries and replace a built-in
+entry with the same id. A later directory wins over an earlier one. An optional
+`udev_access` field (`hidraw`, `usb_device` or `none`) narrows the generated
+udev rule; the GUI wizard sets `none` for FIDO / CCID devices and refuses to
+open the hidraw nodes of a keyboard or mouse without an explicit confirmation.
 
 ## Sources
 

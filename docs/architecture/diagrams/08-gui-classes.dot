@@ -5,27 +5,34 @@ digraph gui {
   edge [fontname="DejaVu Sans", fontsize=9];
 
   subgraph cluster_view { label="Views (Qt)"; fontname="DejaVu Sans"; style=rounded; color="#7a5aa5";
-    MW [label="{MainWindow (QMainWindow)|tabs: dashboard, devices, usages,\lhealth, journal, settings\l+devices_changed : Signal\l|+refresh_all()\l+refresh_dashboard/devices/usages\l+refresh_health/journal()\l}", fillcolor="#f1eafa", color="#7a5aa5"];
-    UW [label="{UsageWizard (QWizard)|pages: intro, options, plan, result\l+model : WizardModel\l+plan : Plan\l|-_build_options()\l-_on_page(id)\l-_apply() : str\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+    MW [label="{MainWindow (QMainWindow)|sidebar + pages + HelpPanel + status bar\l+devices_changed : Signal\l|+go(page), set_help_context(ctx)\l+refresh_all(), run_action(action)\l+open_usage_wizard(id)\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+    PG [label="{Page (header + body)|OverviewPage, KeysPage, InstalledPage,\lAuditPage, SystemPage, HistoryPage,\lSettingsPage, HelpPage\l|+refresh()\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+    PW [label="{Page wizards (StepWizard)|AddKeyPage, NewDevicePage,\lAddUsagePage (catalogue)\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+    UW [label="{UsageWizard (QDialog + StepWizard)|steps: intro, options, review,\lapply, finish\l+model : WizardModel\l|-_build_options()\l-_apply() : str\l}", fillcolor="#f1eafa", color="#7a5aa5"];
     AD [label="{AdvancedSetupDialog (QDialog)|+RECOMMENDED order\l|+selected() : ids\l+run() : wizards in sequence\l}", fillcolor="#f1eafa", color="#7a5aa5"];
     TR [label="{Tray (QObject)|+icon : QSystemTrayIcon\l+menu, changed : Signal\l|+rebuild(), launch(*extra)\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+    WG [label="{gui.widgets|Card, CtaCard, BadgeLabel, FlowLayout,\lPageHeaderWidget, HelpPanel, CheckList,\lStepBar, StepWizard, EmptyState\l}", fillcolor="#f1eafa", color="#7a5aa5"];
   }
   subgraph cluster_vm { label="View models (no Qt import)"; fontname="DejaVu Sans"; style=rounded; color="#4a8a4a";
+    NAV [label="{gui.navigation|PAGES, ALIASES\l|resolve_page(), page_header()\l}", fillcolor="#e6f4e6", color="#4a8a4a"];
+    HC [label="{gui.helpcontent|help_html(context)\lglossary, FAQ, getting started\l}", fillcolor="#e6f4e6", color="#4a8a4a"];
+    PM [label="{gui.pagemodels|OverviewModel, AddKeyModel,\lNewDeviceModel, catalog(),\lprerequisites(), PlanReview,\laudit_groups(), ScoreHistory,\lhistory_rows(), badges\l}", fillcolor="#e6f4e6", color="#4a8a4a"];
     WM [label="{WizardModel|+usage, ctx, advanced\l+specs, values\l|+visible(), set(name, v)\l+raw(), cli_args()\l}", fillcolor="#e6f4e6", color="#4a8a4a"];
-    DM [label="{DashboardModel|+score, grade, domains, top\l|+from_report(rep, top)\l}", fillcolor="#e6f4e6", color="#4a8a4a"];
-    Rows [label="{device_rows() : DeviceRow\l|usage_rows() : UsageRow\l|device_details() : HTML\l|score_color(), STATE_COLORS\l}", fillcolor="#e6f4e6", color="#4a8a4a"];
   }
   subgraph cluster_help { label="Helpers"; fontname="DejaVu Sans"; style=rounded; color="#b5852b";
     QT [label="{gui.qt|PyQt6 or PyQt5\lexec_(), enum(), icon()\l}", fillcolor="#fff4e0", color="#b5852b"];
     TM [label="{gui.terminal|TERMINALS\lterminal_argv(cmd), hold(cmd)\l}", fillcolor="#fff4e0", color="#b5852b"];
     RIT [label="{run_in_terminal(cmd)|subprocess.call, waits\l}", fillcolor="#fff4e0", color="#b5852b"];
   }
-  APP [label="{Application|facade\l}", fillcolor="#eef3fb"];
-  MW -> UW [style=dashed, label="opens"]; MW -> AD [style=dashed, label="opens"];
-  AD -> UW [style=dashed, label="opens *"];
+  APP [label="{Application|facade\l+device_store(), reload_knowledge()\l}", fillcolor="#eef3fb"];
+  MW -> PG [arrowtail=diamond, dir=back]; MW -> PW [arrowtail=diamond, dir=back];
+  MW -> UW [style=dashed, label="opens"]; PW -> UW [style=dashed, label="opens"];
+  MW -> AD [style=dashed, label="opens"]; AD -> UW [style=dashed, label="opens *"];
   UW -> WM [arrowtail=diamond, dir=back];
-  MW -> DM [style=dashed]; MW -> Rows [style=dashed];
-  UW -> RIT [style=dashed, label="root/interactive plan"]; RIT -> TM;
+  MW -> NAV [style=dashed]; MW -> HC [style=dashed];
+  PG -> PM [style=dashed]; PW -> PM [style=dashed]; UW -> PM [style=dashed];
+  PG -> WG [style=dashed]; PW -> WG [style=dashed];
+  UW -> RIT [style=dashed, label="root/interactive plan"]; MW -> RIT [style=dashed, label="Fix / Revert"]; RIT -> TM;
   MW -> APP; UW -> APP; TR -> APP;
-  TR -> MW [style=dashed, label="new process\l(yubikey_linux gui)"];
+  TR -> MW [style=dashed, label="new process\l(yubikey_linux gui --page X)"];
 }

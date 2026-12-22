@@ -204,7 +204,10 @@ def test_catalog_complete(code):
     if not path.exists():
         pytest.skip(f"{code}.json not written yet")
     data = json.loads(path.read_text(encoding="utf-8"))
-    assert set(data) == set(EN), {"missing": sorted(set(EN) - set(data)), "extra": sorted(set(data) - set(EN))}
+    # extra plural forms (Russian ".few" / ".many") are allowed where English has ".other"
+    extra = {k for k in set(data) - set(EN)
+             if not (k.rsplit(".", 1)[-1] in ("few", "many") and k.rsplit(".", 1)[0] + ".other" in EN)}
+    assert set(EN) <= set(data) and not extra, {"missing": sorted(set(EN) - set(data)), "extra": sorted(extra)}
     bad = {k: (sorted(placeholders(EN[k])), sorted(placeholders(v))) for k, v in data.items()
            if k in EN and placeholders(v) != placeholders(EN[k])}
     assert not bad

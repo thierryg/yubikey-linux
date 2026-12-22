@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297.0mm" height="210.0mm" viewBox="0 0 297.0 210.0">
+<rect width="297.0" height="210.0" fill="white"/>
+<rect x="5.00" y="5.00" width="287.00" height="200.00" rx="0.0" fill="none" stroke="#1a1a1a" stroke-width="0.5"/>
+<rect x="10.00" y="10.00" width="277.00" height="190.00" rx="0.0" fill="none" stroke="#1a1a1a" stroke-width="0.35"/>
+<text x="33.08" y="8.60" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="normal">1</text>
+<text x="33.08" y="203.60" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="normal">1</text>
+<line x1="56.17" y1="5.00" x2="56.17" y2="10.00" stroke="#1a1a1a" stroke-width="0.25"/>
+<line x1="56.17" y1="200.00" x2="56.17" y2="205.00" stroke="#1a1a1a" stroke-width="0.25"/>
+<text x="79.25" y="8.60" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="normal">2</text>
+<text x="79.25" y="203.60" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="normal">2</text>
+<line x1="102.33" y1="5.00" x2="102.33" y2="10.00" stroke="#1a1a1a" stroke-width="0.25"/>
+<line x1="102.33" y1="200.00" x2="102.33" y2="205.00" stroke="#1a1a1a" stroke-width="0.25"/>
+<text x="125.42" y="8.60" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="normal">3</text>
+<text x="125.42" y="203.60" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="normal">3</text>
+<line x1="148.50" y1="5.00" x2="148.50" y2="10.00" stroke="#1a1a1a" stroke-width="0.25"/>
+<line x1="148.50" y1="200.00" x2="148.50" y2="205.00" stroke="#1a1a1a" stroke-width="0.25"/>
+<text x="171.58" y="8.60" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="normal">4</text>
+<text x="171.58" y="203.60" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="normal">4</text>
+<line x1="194.67" y1="5.00" x2="194.67" y2="10.00" stroke="#1a1a1a" stroke-width="0.25"/>
+<line x1="194.67" y1="200.00" x2="194.67" y2="205.00" stroke="#1a1a1a" stroke-width="0.25"/>
+<text x="217.75" y="8.60" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="normal">5</text>
+<text x="217.75" y="203.60" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="normal">5</text>
+<line x1="240.83" y1="5.00" x2="240.83" y2="10.00" stroke="#1a1a1a" stroke-width="0.25"/>
+<line x1="240.83" y1="200.00" x2="240.83" y2="205.00" stroke="#1a1a1a" stroke-width="0.25"/>
+<text x="263.92" y="8.60" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="normal">6</text>
+<text x="263.92" y="203.60" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="normal">6</text>
+<text x="7.50" y="34.55" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="normal">A</text>
+<text x="289.50" y="34.55" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="normal">A</text>
+<line x1="5.00" y1="57.50" x2="10.00" y2="57.50" stroke="#1a1a1a" stroke-width="0.25"/>
+<line x1="287.00" y1="57.50" x2="292.00" y2="57.50" stroke="#1a1a1a" stroke-width="0.25"/>
+<text x="7.50" y="82.05" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="normal">B</text>
+<text x="289.50" y="82.05" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="normal">B</text>
+<line x1="5.00" y1="105.00" x2="10.00" y2="105.00" stroke="#1a1a1a" stroke-width="0.25"/>
+<line x1="287.00" y1="105.00" x2="292.00" y2="105.00" stroke="#1a1a1a" stroke-width="0.25"/>
+<text x="7.50" y="129.55" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="normal">C</text>
+<text x="289.50" y="129.55" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="normal">C</text>
+<line x1="5.00" y1="152.50" x2="10.00" y2="152.50" stroke="#1a1a1a" stroke-width="0.25"/>
+<line x1="287.00" y1="152.50" x2="292.00" y2="152.50" stroke="#1a1a1a" stroke-width="0.25"/>
+<text x="7.50" y="177.05" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="normal">D</text>
+<text x="289.50" y="177.05" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="normal">D</text>
+<text x="14.00" y="17.00" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="3.4" text-anchor="start" fill="#1a1a1a" font-weight="bold">arduino-hsm v0.1 - system block diagram (module level, no custom PCB)</text>
+<rect x="14.00" y="40.00" width="52.00" height="52.00" rx="1.0" fill="white" stroke="#1a1a1a" stroke-width="0.45"/>
+<text x="40.00" y="44.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.4" text-anchor="middle" fill="#1a1a1a" font-weight="bold">Host computer</text>
+<text x="40.00" y="48.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">Linux / Windows / macOS</text>
+<text x="40.00" y="51.70" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal"></text>
+<text x="40.00" y="54.90" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">FIDO HID (CTAP2, U2F)</text>
+<text x="40.00" y="58.10" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">CCID: OATH, OpenPGP,</text>
+<text x="40.00" y="61.30" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">PIV, Management</text>
+<text x="40.00" y="64.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">HID keyboard (OTP)</text>
+<text x="40.00" y="67.70" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">CDC-ACM (always present,</text>
+<text x="40.00" y="70.90" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">Arduino core)</text>
+<text x="40.00" y="98.00" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">W1: USB-A/C to USB-C cable</text>
+<rect x="84.00" y="26.00" width="192.00" height="128.00" rx="1.5" fill="none" stroke="#1f4e9a" stroke-width="0.5" stroke-dasharray="2.5,1.5"/>
+<text x="87.00" y="31.00" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.6" text-anchor="start" fill="#1f4e9a" font-weight="bold">M1  Arduino Portenta H7 ABX00042 (on-module, informational)</text>
+<rect x="90.00" y="54.00" width="22.00" height="22.00" rx="1.0" fill="white" stroke="#1a1a1a" stroke-width="0.45"/>
+<text x="101.00" y="58.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.4" text-anchor="middle" fill="#1a1a1a" font-weight="bold">USB-C</text>
+<text x="101.00" y="62.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">connector</text>
+<rect x="120.00" y="54.00" width="28.00" height="22.00" rx="1.0" fill="white" stroke="#1a1a1a" stroke-width="0.45"/>
+<text x="134.00" y="58.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.4" text-anchor="middle" fill="#1a1a1a" font-weight="bold">U3 USB PHY</text>
+<text x="134.00" y="62.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">USB3320C-EZK-TR</text>
+<text x="134.00" y="65.70" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">USB HS</text>
+<rect x="160.00" y="40.00" width="44.00" height="62.00" rx="1.0" fill="white" stroke="#1a1a1a" stroke-width="0.45"/>
+<text x="182.00" y="44.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.4" text-anchor="middle" fill="#1a1a1a" font-weight="bold">STM32H747XI</text>
+<text x="182.00" y="48.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">Cortex-M7 480 MHz:</text>
+<text x="182.00" y="51.70" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">arduino-hsm firmware</text>
+<text x="182.00" y="54.90" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal"></text>
+<text x="182.00" y="58.10" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">2 MB flash, 1 MB RAM</text>
+<text x="182.00" y="61.30" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">Cortex-M4: unused</text>
+<text x="182.00" y="64.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal"></text>
+<text x="182.00" y="67.70" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">Protocols: CTAPHID,</text>
+<text x="182.00" y="70.90" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">CCID APDU dispatch,</text>
+<text x="182.00" y="74.10" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">PIN logic, storage</text>
+<rect x="118.00" y="88.00" width="32.00" height="18.00" rx="1.0" fill="white" stroke="#1a1a1a" stroke-width="0.45"/>
+<text x="134.00" y="92.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="bold">Ext. memories</text>
+<text x="134.00" y="96.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">16 MB QSPI flash</text>
+<text x="134.00" y="99.70" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">8 MB SDRAM</text>
+<rect x="220.00" y="36.00" width="50.00" height="22.00" rx="1.0" fill="#eef6ee" stroke="#1a1a1a" stroke-width="0.45"/>
+<text x="245.00" y="40.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.4" text-anchor="middle" fill="#1a1a1a" font-weight="bold">U11 SE050C2</text>
+<text x="245.00" y="44.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">I2C 0x48, keys + crypto</text>
+<text x="245.00" y="47.70" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">EAL6+ secure element</text>
+<rect x="220.00" y="64.00" width="50.00" height="16.00" rx="1.0" fill="white" stroke="#1a1a1a" stroke-width="0.45"/>
+<text x="245.00" y="68.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="bold">U16 ATECC608A</text>
+<text x="245.00" y="72.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">shared bus, not used</text>
+<rect x="220.00" y="85.00" width="50.00" height="16.00" rx="1.0" fill="white" stroke="#1a1a1a" stroke-width="0.45"/>
+<text x="245.00" y="89.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="bold">PMIC / ANX7625</text>
+<text x="245.00" y="93.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">shared bus, not used</text>
+<rect x="220.00" y="108.00" width="50.00" height="18.00" rx="1.0" fill="white" stroke="#1a1a1a" stroke-width="0.45"/>
+<text x="245.00" y="112.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.2" text-anchor="middle" fill="#1a1a1a" font-weight="bold">RGB LED</text>
+<text x="245.00" y="116.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">SMLP34RGB2W3</text>
+<text x="245.00" y="119.70" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">active low</text>
+<line x1="66.00" y1="66.00" x2="90.00" y2="66.00" stroke="#0b5d1e" stroke-width="0.45"/>
+<polygon points="90.00,66.00 87.97,66.86 87.97,65.14" fill="#0b5d1e"/>
+<polygon points="66.00,66.00 68.03,65.14 68.03,66.86" fill="#0b5d1e"/>
+<text x="78.00" y="63.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#0b5d1e" font-weight="normal">USB 2.0</text>
+<line x1="112.00" y1="65.00" x2="120.00" y2="65.00" stroke="#0b5d1e" stroke-width="0.45"/>
+<polygon points="120.00,65.00 117.97,65.86 117.97,64.14" fill="#0b5d1e"/>
+<polygon points="112.00,65.00 114.03,64.14 114.03,65.86" fill="#0b5d1e"/>
+<line x1="148.00" y1="65.00" x2="160.00" y2="65.00" stroke="#0b5d1e" stroke-width="0.45"/>
+<polygon points="160.00,65.00 157.97,65.86 157.97,64.14" fill="#0b5d1e"/>
+<polygon points="148.00,65.00 150.03,64.14 150.03,65.86" fill="#0b5d1e"/>
+<text x="154.00" y="62.00" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#0b5d1e" font-weight="normal">ULPI</text>
+<line x1="204.00" y1="45.00" x2="220.00" y2="45.00" stroke="#0b5d1e" stroke-width="0.45"/>
+<polygon points="220.00,45.00 217.97,45.86 217.97,44.14" fill="#0b5d1e"/>
+<polygon points="204.00,45.00 206.03,44.14 206.03,45.86" fill="#0b5d1e"/>
+<text x="212.00" y="42.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#0b5d1e" font-weight="normal">Wire1 I2C1</text>
+<line x1="216.00" y1="45.00" x2="216.00" y2="93.00" stroke="#0b5d1e" stroke-width="0.45"/>
+<line x1="216.00" y1="72.00" x2="220.00" y2="72.00" stroke="#0b5d1e" stroke-width="0.45"/>
+<polygon points="220.00,72.00 217.97,72.86 217.97,71.14" fill="#0b5d1e"/>
+<polygon points="216.00,72.00 218.03,71.14 218.03,72.86" fill="#0b5d1e"/>
+<line x1="216.00" y1="93.00" x2="220.00" y2="93.00" stroke="#0b5d1e" stroke-width="0.45"/>
+<polygon points="220.00,93.00 217.97,93.86 217.97,92.14" fill="#0b5d1e"/>
+<polygon points="216.00,93.00 218.03,92.14 218.03,93.86" fill="#0b5d1e"/>
+<circle cx="216.00" cy="45.00" r="0.8" fill="#0b5d1e"/>
+<circle cx="216.00" cy="72.00" r="0.8" fill="#0b5d1e"/>
+<line x1="204.00" y1="54.00" x2="220.00" y2="54.00" stroke="#0b5d1e" stroke-width="0.45"/>
+<polygon points="220.00,54.00 217.97,54.86 217.97,53.14" fill="#0b5d1e"/>
+<text x="205.00" y="52.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="1.7" text-anchor="start" fill="#0b5d1e" font-weight="normal">ENA PI12</text>
+<line x1="204.00" y1="98.00" x2="212.00" y2="98.00" stroke="#0b5d1e" stroke-width="0.45"/>
+<line x1="212.00" y1="98.00" x2="212.00" y2="117.00" stroke="#0b5d1e" stroke-width="0.45"/>
+<line x1="212.00" y1="117.00" x2="220.00" y2="117.00" stroke="#0b5d1e" stroke-width="0.45"/>
+<polygon points="220.00,117.00 217.97,117.86 217.97,116.14" fill="#0b5d1e"/>
+<text x="205.00" y="96.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="1.7" text-anchor="start" fill="#0b5d1e" font-weight="normal">PK5/PK6/PK7</text>
+<line x1="160.00" y1="97.00" x2="150.00" y2="97.00" stroke="#0b5d1e" stroke-width="0.45"/>
+<polygon points="150.00,97.00 152.03,96.14 152.03,97.86" fill="#0b5d1e"/>
+<polygon points="160.00,97.00 157.97,97.86 157.97,96.14" fill="#0b5d1e"/>
+<rect x="118.00" y="160.00" width="60.00" height="24.00" rx="1.0" fill="#fff6e6" stroke="#1a1a1a" stroke-width="0.45"/>
+<text x="148.00" y="164.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.4" text-anchor="middle" fill="#1a1a1a" font-weight="bold">User presence (external)</text>
+<text x="148.00" y="168.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">A: SW101 B3F-1000 to GND</text>
+<text x="148.00" y="171.70" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="middle" fill="#1a1a1a" font-weight="normal">B: U201 TTP223 module</text>
+<line x1="172.00" y1="160.00" x2="172.00" y2="102.00" stroke="#0b5d1e" stroke-width="0.45"/>
+<polygon points="172.00,102.00 172.86,104.03 171.14,104.03" fill="#0b5d1e"/>
+<text x="174.00" y="140.00" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.1" text-anchor="start" fill="#0b5d1e" font-weight="bold">D1 / PK1</text>
+<rect x="14.00" y="108.00" width="64.00" height="28.30" rx="0.0" fill="white" stroke="#1a1a1a" stroke-width="0.35"/>
+<text x="16.00" y="112.20" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.4" text-anchor="start" fill="#1a1a1a" font-weight="bold">Legend</text>
+<text x="16.00" y="116.50" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="start" fill="#1f4e9a" font-weight="normal">Dashed blue: already on the Portenta H7 module;</text>
+<text x="16.00" y="119.10" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="start" fill="#1f4e9a" font-weight="normal">nothing to wire.</text>
+<text x="16.00" y="122.40" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="start" fill="#1a1a1a" font-weight="normal">Orange box: the only parts the user adds (sheet 2 or</text>
+<text x="16.00" y="125.00" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="start" fill="#1a1a1a" font-weight="normal">sheet 3).</text>
+<text x="16.00" y="128.30" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="start" fill="#1a1a1a" font-weight="normal">Enclosure: E1 Hammond 1591ATCL or E2 3D-printed case</text>
+<text x="16.00" y="130.90" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="start" fill="#1a1a1a" font-weight="normal">(hardware/enclosure).</text>
+<text x="16.00" y="134.20" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.0" text-anchor="start" fill="#b00020" font-weight="normal">TO VERIFY: SE050C2 presence on your unit (TV-01).</text>
+<rect x="187.00" y="170.00" width="100.00" height="30.00" rx="0.0" fill="white" stroke="#1a1a1a" stroke-width="0.45"/>
+<line x1="187.00" y1="179.00" x2="287.00" y2="179.00" stroke="#1a1a1a" stroke-width="0.3"/>
+<line x1="187.00" y1="188.00" x2="287.00" y2="188.00" stroke="#1a1a1a" stroke-width="0.3"/>
+<line x1="187.00" y1="194.00" x2="287.00" y2="194.00" stroke="#1a1a1a" stroke-width="0.3"/>
+<line x1="220.00" y1="188.00" x2="220.00" y2="194.00" stroke="#1a1a1a" stroke-width="0.3"/>
+<line x1="253.00" y1="188.00" x2="253.00" y2="194.00" stroke="#1a1a1a" stroke-width="0.3"/>
+<text x="189.00" y="173.20" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="1.6" text-anchor="start" fill="#555" font-weight="normal">PROJECT</text>
+<text x="189.00" y="177.60" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="3.0" text-anchor="start" fill="#1a1a1a" font-weight="bold">arduino-hsm - USB security key / HSM</text>
+<text x="189.00" y="182.20" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="1.6" text-anchor="start" fill="#555" font-weight="normal">SHEET TITLE</text>
+<text x="189.00" y="186.40" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.9" text-anchor="start" fill="#1a1a1a" font-weight="bold">Block diagram</text>
+<text x="189.00" y="190.40" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="1.6" text-anchor="start" fill="#555" font-weight="normal">REV</text>
+<text x="189.00" y="193.20" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.4" text-anchor="start" fill="#1a1a1a" font-weight="bold">0.1</text>
+<text x="222.00" y="190.40" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="1.6" text-anchor="start" fill="#555" font-weight="normal">DATE</text>
+<text x="222.00" y="193.20" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.4" text-anchor="start" fill="#1a1a1a" font-weight="bold">2026-12-22</text>
+<text x="255.00" y="190.40" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="1.6" text-anchor="start" fill="#555" font-weight="normal">SHEET</text>
+<text x="255.00" y="193.20" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="2.4" text-anchor="start" fill="#1a1a1a" font-weight="bold">1 of 4</text>
+<text x="189.00" y="197.80" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="1.8" text-anchor="start" fill="#333" font-weight="normal">Generated by hardware/tools/make_hardware.py - MIT license</text>
+</svg>

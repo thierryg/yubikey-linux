@@ -5,12 +5,14 @@
 #   make docs         architecture + bible PDFs (needs pandoc, graphviz, chrome|weasyprint)
 #   make docker-test  validation in Docker for every supported distribution
 #   make install      system install (scripts/install.sh), make uninstall
+#   make hsm-check    arduino-hsm companion: everything that runs without the board
+#   make hsm-TARGET   any arduino-hsm target, e.g. make hsm-test, make hsm-firmware
 PYTHON  ?= python3
 PREFIX  ?= /opt/yubikey-linux
 export PYTHONDONTWRITEBYTECODE := 1
 export PYTHONPATH := $(CURDIR)/src
 
-.PHONY: all test coverage lint run doctor docs docs-arch docs-bible docker-test install uninstall dist clean help
+.PHONY: all test coverage lint run doctor docs docs-arch docs-bible docker-test install uninstall dist clean help hsm-check
 
 all: lint test
 
@@ -59,3 +61,11 @@ dist:
 clean:
 	find . -name __pycache__ -type d -prune -exec rm -rf {} +
 	rm -rf build dist *.egg-info src/*.egg-info .pytest_cache docs/*/build tests/docker/results
+
+# arduino-hsm: the open-hardware security key in arduino-hsm/ has its own
+# Makefile (C++ firmware, simulator, schematic book); forward hsm-<target>.
+hsm-check:
+	$(MAKE) -C arduino-hsm check
+
+hsm-%:
+	$(MAKE) -C arduino-hsm $*

@@ -131,3 +131,41 @@ def set_translator(t: Translator) -> None:
 def _(key: str, **kwargs: object) -> str:
     """Shortcut for ``get_translator().gettext``."""
     return get_translator().gettext(key, **kwargs)
+
+
+def plural_form(language: str, count: int) -> str:
+    """CLDR plural category used by the catalogs: ``one``, ``few``, ``many`` or ``other``.
+
+    Only the rules of the supported languages: Russian distinguishes one / few /
+    many; Japanese, Korean, Chinese and Indonesian do not inflect (``other``);
+    the others use one / other. French treats 0 and 1 as singular.
+    """
+    n = abs(int(count))
+    if language == "ru":
+        if n % 10 == 1 and n % 100 != 11:
+            return "one"
+        if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+            return "few"
+        return "many"
+    if language in ("ja", "ko", "zh_TW", "id"):
+        return "other"
+    if language in ("fr", "pt"):
+        return "one" if n in (0, 1) else "other"
+    return "one" if n == 1 else "other"
+
+
+def ngettext(key: str, count: int, **kwargs: object) -> str:
+    """Plural-aware ``_``: ``<key>.<form>`` for the language (``count`` is passed to the template),
+    falling back to ``<key>.other`` and then to English."""
+    t = get_translator()
+    kwargs["count"] = count
+    for code in (t.language, DEFAULT):
+        cat = t.catalog(code)
+        for form in (plural_form(code, count), "other"):
+            template = cat.get(f"{key}.{form}")
+            if template is not None:
+                try:
+                    return template.format(**kwargs)
+                except (KeyError, IndexError, ValueError):
+                    continue
+    return key

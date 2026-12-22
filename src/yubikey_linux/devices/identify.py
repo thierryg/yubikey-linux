@@ -44,7 +44,7 @@ class VidPidIdentifier(Identifier):
     """Exact ``idVendor``/``idProduct`` match."""
 
     def identify(self, dev, kb):
-        k = kb.by_vid_pid(dev.vid, dev.pid)
+        k = kb.by_vid_pid(dev.vid, dev.pid, dev.product or "")
         return _from_known(k, "vidpid") if k else None
 
 
@@ -52,7 +52,7 @@ class ProductStringIdentifier(Identifier):
     """Regular expression on the USB product string."""
 
     def identify(self, dev, kb):
-        k = kb.by_product(dev.product)
+        k = kb.by_product(dev.product, dev.vid)
         return _from_known(k, "product") if k else None
 
 

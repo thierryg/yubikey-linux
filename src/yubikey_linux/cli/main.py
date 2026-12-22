@@ -109,7 +109,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--port", type=int)
     g = sub.add_parser("gui", help="graphical configurator")
     g.add_argument("--advanced", action="store_true", help="advanced guided mode")
-    g.add_argument("--page", help="open a page (dashboard, devices, usages, health, journal, settings)")
+    g.add_argument("--page", help="open a page: overview, add-key, add-usage, installed, keys, audit, system, "
+                   "history, settings, help, new-device (old names dashboard, devices, usages, health, "
+                   "journal still work)")
     sub.add_parser("tray", help="system tray icon")
     return p
 

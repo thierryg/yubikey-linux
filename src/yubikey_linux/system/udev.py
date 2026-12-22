@@ -69,9 +69,14 @@ def render_rules(db: Optional[dict] = None) -> str:
         label = f"{d['vendor']} {d['model']}"
         cond_hid = f'ATTRS{{idVendor}}=="{vid}"' + (f', ATTRS{{idProduct}}=="{pid}"' if pid else "")
         cond_usb = f'ATTR{{idVendor}}=="{vid}"' + (f', ATTR{{idProduct}}=="{pid}"' if pid else "")
+        access = d.get("udev_access", "hidraw")
         lines.append(f"# {label}")
-        lines.append(f'SUBSYSTEM=="hidraw", KERNEL=="hidraw*", {cond_hid}, TAG+="uaccess"')
-        if "vendor" in d.get("usb_interfaces", []) or d.get("category") == "hsm":
+        if access == "none":
+            lines.append("#   no device rule: FIDO is covered by the generic rule above, CCID by pcscd")
+            continue
+        if access == "hidraw":
+            lines.append(f'SUBSYSTEM=="hidraw", KERNEL=="hidraw*", {cond_hid}, TAG+="uaccess"')
+        if access == "usb_device" or "vendor" in d.get("usb_interfaces", []) or d.get("category") == "hsm":
             lines.append(f'SUBSYSTEM=="usb", ENV{{DEVTYPE}}=="usb_device", {cond_usb}, TAG+="uaccess"')
     lines += ["", 'LABEL="yubikey_linux_end"', ""]
     return "\n".join(lines)

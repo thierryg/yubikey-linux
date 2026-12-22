@@ -7,3 +7,6 @@ docs/**/build
 *.pdf
 build
 dist
+
+# Companion hardware project: not part of the configurator image
+arduino-hsm/

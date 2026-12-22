@@ -36,7 +36,8 @@ yubikey-linux doctor
 It lists every dependency (present/missing, with the usages that need it),
 whether the udev rules give your session access to the security devices,
 and whether `pcscd` is running. Fix with `yubikey-linux deps install` and
-`yubikey-linux udev install`. The GUI shows the same in **System check**.
+`yubikey-linux udev install`. The GUI shows the same in **System readiness**,
+with a **Fix** button per problem.
 
 ## 3. Devices
 
@@ -63,7 +64,8 @@ sudo yubikey-linux audit             # root can read /etc/sudoers, audit rules, 
 ```
 
 Each failed check names the usage that fixes it:
-`yubikey-linux wizard <usage>`. In the GUI, double-click a finding.
+`yubikey-linux wizard <usage>`. In the GUI (**Security check**), select a
+finding and click **Fix...**.
 
 ## 5. Configuring a usage
 
@@ -167,14 +169,184 @@ kept. Requires systemd 248 or later and a LUKS2 volume.
 | `package-signing`, `cosign` | sign RPM/Debian packages and container images with the key |
 | `sysctl-hardening`, `usbguard`, `audit-rules`, `device-hardening` | system hardening reported by the dashboard |
 
-## 7. Tray icon
+## 7. Graphical configurator
+
+```bash
+yubikey-linux-gui                    # opens on the Overview
+yubikey-linux-gui --page add-key     # open a given page directly
+yubikey-linux-gui --lang fr          # force a language
+```
+
+`--page` accepts `overview`, `add-key`, `add-usage`, `installed`, `keys`,
+`audit`, `system`, `history`, `settings`, `help` and `new-device`. The names
+of earlier versions still work: `dashboard` (overview), `devices` (keys),
+`usages` (add-usage), `health` (system) and `journal` (history).
+
+### Layout
+
+* **Sidebar** on the left: one entry per page, with a short subtitle;
+  `Alt+1` to `Alt+9` jump to the first nine pages.
+* **Page header**: the title, the purpose of the page and a numbered
+  **What you can do here** guide.
+* **Contextual help panel** on the right: *what is this, why it matters,
+  how to proceed, risks*, plus links to this guide, the architecture
+  document and the reference handbook. It follows the current page and
+  wizard step. Toggle it with **Help** in the toolbar, the **?** button of a
+  wizard, or **F1**.
+* **Status bar**: number of keys, configured usages, score and system
+  readiness. **F5** (or **Refresh**) probes the devices and runs the checks
+  again.
+* Every button and field has a tooltip. States are always written as text
+  with a symbol (✔ ⚠ ✖ ↑), never as a color alone, and the colors follow
+  the light or dark desktop theme.
+
+### Overview
+
+What is installed at a glance: the detected keys with their capability
+badges, the configured usages (from the journal), the readiness of the
+system, the security score with the three most important actions, and four
+entry points: add a key, add a usage, run the security check, fix the
+system problems. Empty states explain what to do when no key is plugged or
+nothing is configured yet.
+
+<img src="images/gui-overview.png" alt="Overview" width="800">
+
+### Add a key (wizard)
+
+1. **Plug in**: the key is detected automatically (with troubleshooting
+   tips while nothing is found).
+2. **Identify**: vendor, model, serial, firmware, USB interfaces and the
+   capability badges, with a legend of the four states. A key that is not
+   recognized exactly offers **Not recognized? Add support...**.
+3. **System support**: the tools, udev rules and `pcscd` this key needs,
+   each with a **Fix** button (runs in a terminal and asks for your
+   password).
+4. **Suggested usages**: the usages this key makes possible, ready ones
+   preselected; **Configure selected** opens one usage wizard after
+   the other.
+
+<img src="images/gui-add-key-2-identify.png" alt="Add a key, identification" width="800">
+
+<img src="images/gui-add-key-3-support.png" alt="Add a key, system support" width="800">
+
+The arduino-hsm prototype is recognized with its own entry and an
+"uncertified DIY prototype" note:
+
+<img src="images/gui-add-key-2-identify-arduino-hsm.png" alt="Add a key, arduino-hsm prototype" width="800">
+
+### New device support (wizard)
+
+For a key or HSM the configurator does not know: pick it in the list of
+USB devices (unknown ones first), describe it (id, vendor, model, category,
+optionally require the USB product name — recommended on shared test IDs
+such as `1209:0001`), tick its protocols, then review the JSON definition and
+the generated udev rule. **Save and detect again** writes
+`~/.config/yubikey-linux/devices.d/<id>.json` and reloads the knowledge
+base; **Export definition...** saves a copy to share upstream. A definition
+with the id of a built-in entry replaces it; invalid files are listed in
+**Settings** and ignored.
+
+The generated udev rule is as narrow as possible: FIDO interfaces are already
+covered by the generic security-token rule and smart cards by `pcscd`, so most
+keys need no device rule at all; vendor-class HSMs get access to the USB device
+only. When the picked device exposes a **keyboard or mouse** interface (HID boot
+protocol), or no FIDO, smart-card or vendor interface at all, the review step
+shows a red warning: raw access to such a device would let any program of the
+session read what is typed on it. No access rule is generated for its HID
+interfaces unless you tick the explicit confirmation.
+
+<img src="images/gui-new-device-4-review.png" alt="New device support, review" width="800">
+
+<img src="images/gui-new-device-keyboard-warning.png" alt="New device support, keyboard warning" width="800">
+
+### Add a usage (catalogue)
+
+Every usage grouped by topic (login and PAM, SSH, Git and code signing,
+disk, browser and PKI, VPN, DevSecOps, hardening), with a search box and
+an **Only usages possible now** filter. Each card shows the description,
+the tools and key functions needed, one compatibility badge per detected
+key, and its state (*ready*, *configured*, *missing tool*, *no compatible
+key*). **Set up...** opens the usage wizard; **Advanced guided setup**
+configures several usages in a sensible order.
+
+<img src="images/gui-add-usage.png" alt="Add a usage" width="800">
+
+### Usage wizard
+
+1. **Introduction**: what the usage does, the prerequisites (distribution,
+   tools, compatible key) with **Fix** buttons, and the main risk.
+2. **Options**: one field per option with its help and default value;
+   required fields are marked `*`, problems are shown in red under the
+   field, PINs and passwords are typed in hidden fields and never stored.
+3. **Review the changes**: how the plan will run, the files that will
+   change (with a diff), the commands, the manual steps and the rollback
+   guarantee. Nothing has changed yet.
+4. **Apply**: user-level plans run directly; plans that need root or a PIN
+   run in a terminal window that asks for your password there (the GUI
+   itself never runs as root).
+5. **Test & finish**: test results, what changed, the commands to test and
+   revert later, and a link to the history.
+
+<img src="images/gui-usage-pam-options.png" alt="Usage wizard, options" width="800">
+
+<img src="images/gui-usage-pam-review.png" alt="Usage wizard, review" width="800">
+
+<img src="images/gui-usage-5-finish.png" alt="Usage wizard, test and finish" width="800">
+
+### Installed usages
+
+One card per configured usage: date, number of change sets, the keys it
+works with and the test command. **Test** runs its checks, **Details** lists
+every file and command it changed, **Reconfigure...** opens the wizard
+again and **Revert** (after a confirmation) restores the previous state in
+a terminal.
+
+<img src="images/gui-installed.png" alt="Installed usages" width="800">
+
+### Keys, security check, system readiness, history
+
+* **Keys**: every detected device (optionally all USB devices) with its
+  details, capabilities, objects and advisories.
+* **Security check**: the score and grade, the findings grouped by domain
+  (failed first, **Only problems** filter), an explanation of the selected
+  finding, **Fix...** to open the usage that solves it, and the score
+  history ("48 -> 77 (+29) over 4 checks").
+* **System readiness**: dependencies, udev rules and services, with the
+  exact command behind each **Fix**.
+* **History**: the journal in plain language, newest first; expand an entry
+  to see its changes.
+
+<img src="images/gui-audit.png" alt="Security check" width="800">
+
+<img src="images/gui-system.png" alt="System readiness" width="800">
+
+<img src="images/gui-history.png" alt="History" width="800">
+
+### Settings and Help
+
+**Settings** explains each option under its control (language, tray at
+login, notifications, refresh interval, advanced options, local API port
+and token — hidden unless you click **Reveal**) and lists the user device
+definitions with their errors. **Help** has a getting-started guide, a
+glossary (FIDO2, PIV, OpenPGP card, PKCS#11, udev, pcscd...) and a FAQ.
+
+<img src="images/gui-settings.png" alt="Settings" width="800">
+
+<img src="images/gui-help.png" alt="Help" width="800">
+
+The screenshots are produced with demo data by
+`QT_QPA_PLATFORM=offscreen python3 -B scripts/gui-screenshots.py [LANG] [OUTDIR]`
+(nothing on the host is changed).
+
+## 8. Tray icon
 
 `yubikey-linux-tray` shows a notification when a key is plugged or removed
-and offers: open the configurator, **advanced guided setup**, security
-dashboard, device list, refresh, system check. Enable it at login with
-`yubikey-linux autostart enable` (or in the GUI settings).
+and offers: **Overview**, **Add a key**, **Add a usage**, **Installed
+usages**, **Security check**, the list of plugged devices (opens **Keys**),
+**System readiness**, **Advanced guided setup**, refresh and quit. Enable it
+at login with `yubikey-linux autostart enable` (or in the GUI settings).
 
-## 8. When something goes wrong
+## 9. When something goes wrong
 
 | Symptom | Fix |
 |---|---|
