@@ -1,0 +1,26 @@
+digraph cloud {
+  rankdir=LR;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10, style=filled, fillcolor="#eef3fb"];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  app [label="{Customer workload|VM / container / CI\l}"];
+  subgraph cluster_mt { label="Multi-tenant KMS (provider operated)"; fontname="DejaVu Sans"; fontsize=10; style=dashed;
+    kmsapi [label="{KMS REST API|IAM policy\l}"];
+    fleet [label="{Shared HSM fleet|tenant keys wrapped\lunder provider keys\l}", fillcolor="#fdf0e6"];
+  }
+  subgraph cluster_st { label="Dedicated cloud HSM (single tenant)"; fontname="DejaVu Sans"; fontsize=10; style=dashed;
+    client [label="{Vendor client|PKCS#11 / JCE / OpenSSL\l}"];
+    cluster [label="{HSM cluster (e.g. 3 nodes)|customer crypto officers\lprovider: hardware, HA, patches\l}", fillcolor="#fdf0e6"];
+  }
+  subgraph cluster_hyok { label="Customer premises (HYOK / XKS / EKM)"; fontname="DejaVu Sans"; fontsize=10; style=dashed;
+    proxy [label="{External key manager proxy}"];
+    onprem [label="{On-premises HSM|keys never leave\l}", fillcolor="#f1eafa"];
+  }
+  app -> kmsapi [label="Encrypt / Decrypt / Sign"];
+  kmsapi -> fleet;
+  app -> client [label="C_Sign"];
+  client -> cluster [label="TLS, private network"];
+  kmsapi -> proxy [label="wrap / unwrap per request", style=dashed];
+  proxy -> onprem;
+  byok [label="{BYOK|key generated on-prem,\limported wrapped\l}", shape=note, fillcolor="#fff4e0"];
+  onprem -> byok [style=dotted]; byok -> fleet [style=dotted, label="import once"];
+}

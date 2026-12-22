@@ -1,0 +1,23 @@
+title: On-device key generation, attestation and certificate enrollment
+participant U "Admin workstation\n(ykman)" app
+participant Y "YubiKey PIV" peer
+participant C "Issuing CA" host
+phase : Generation
+U -> Y : GENERAL AUTHENTICATE 9B (management key)
+Y --> U : 90 00
+U -> Y : GENERATE KEY PAIR 00 47 00 9A (alg 11)
+Y -> Y : create P-256 key, store policies
+Y --> U : public key 7F49
+phase : CSR and attestation
+U -> Y : VERIFY PIN, GENERAL AUTHENTICATE 9A (sign CSR hash)
+Y --> U : signature
+U -> Y : ATTEST 00 F9 9A 00
+Y --> U : attestation cert signed by F9 key
+U -> Y : GET DATA 5FC1xx (F9 certificate)
+Y --> U : F9 cert (chains to Yubico PIV root)
+U -> C : CSR + attestation cert + F9 cert
+C -> C : verify chain, serial, PIN/touch policy OIDs
+C -> C : check CSR key == attested key
+C --> U : end-entity certificate
+U -> Y : PUT DATA 5FC105 (certificate)
+note Y : private key never leaves the secure element

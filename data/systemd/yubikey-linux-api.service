@@ -1,0 +1,21 @@
+# User service exposing the local API on 127.0.0.1 (token in ~/.config/yubikey-linux/api-token).
+# Enable with: systemctl --user enable --now yubikey-linux-api.service
+[Unit]
+Description=yubikey-linux local API (127.0.0.1)
+Documentation=file:///opt/yubikey-linux/docs/api/README.md
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/yubikey-linux api serve
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+# Plans applied through the API edit user files (~/.gitconfig, ~/.ssh/config...):
+# the home stays writable; the system tree is read-only (root plans are refused anyway).
+ProtectSystem=full
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=default.target

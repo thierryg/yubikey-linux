@@ -1,0 +1,168 @@
+YubiHSM 2|YubiHSM
+yubihsm-connector
+yubihsm-shell
+libyubihsm
+python-yubihsm
+yubihsm-setup
+Nitrokey HSM 2
+Nitrokey 3
+Nitrokey Start
+Nitrokey Pro 2
+NetHSM
+SmartCard-HSM
+CardContact
+sc-hsm-tool
+sc-hsm-embedded
+DKEK|Device Key Encryption Key
+Key domain|key domains
+Luna USB HSM 7
+Luna Network HSM 7
+Luna 8
+Luna PCIe HSM 7
+Luna Backup HSM 7
+Luna PED|PED
+Data Protection on Demand|DPoD
+payShield 10K|payShield
+ProtectServer
+CipherTrust Manager
+Thales
+Entrust
+nShield Edge
+nShield 5c
+nShield 5s
+nShield as a Service
+Security World
+Operator Card Set|OCS
+Administrator Card Set|ACS
+CodeSafe
+nCipher
+Utimaco
+u.trust
+CryptoServer CP5
+Atalla AT1000|Atalla
+Securosys
+Primus
+CyberVault
+VaultContainers
+Futurex
+Excrypt
+VirtuCrypt
+CryptoHub
+Crypto4A
+QxHSM
+QASM
+Eviden
+Trustway Proteccio|Proteccio
+Crypt2pay
+IDEMIA
+Sphere HSM
+IBM Crypto Express|Crypto Express
+Hyper Protect Crypto Services
+Marvell
+LiquidSecurity
+Microchip
+ATECC608|ATECC608B
+Infineon
+OPTIGA Trust M
+OPTIGA TPM
+NXP
+SE050|EdgeLock SE050
+SE051
+Plug & Trust
+Swissbit
+iShield Key
+Fortanix
+YubiKey 5
+YubiKey Bio
+YubiKey 5 FIPS
+Security Key series
+Google Titan|Titan Security Key
+SoloKeys|Solo 2
+OnlyKey
+Feitian
+Token2
+Thetis
+Gnuk
+pico-hsm
+pico-fido
+OpenSK
+Tillitis TKey|TKey
+Trussed
+EUCLEAK
+ROCA
+AWS CloudHSM|CloudHSM
+hsm2m.medium
+AWS KMS
+External Key Store|XKS
+Azure Cloud HSM
+Azure Dedicated HSM
+Managed HSM
+Azure Payment HSM
+Google Cloud HSM|Cloud HSM
+Cloud EKM
+OCI Dedicated KMS|Dedicated KMS
+IBM Cloud HSM
+BYOK|bring your own key
+HYOK|hold your own key
+Multi-tenant KMS
+Single-tenant
+SoftHSM2|SoftHSM
+pkcs11-provider
+p11-kit
+pkcs11-tool
+OpenSC
+EJBCA
+Dogtag
+FreeIPA
+HashiCorp Vault
+OpenBao
+OpenDNSSEC
+step-ca
+pam-u2f
+systemd-cryptenroll
+FreeRADIUS
+EAP-TLS
+802.1X
+Proxmox
+GitLab
+Git signing|signed commits
+ed25519-sk
+RP2040
+RP2350
+BOOTSEL
+SWD
+Platform SCP03
+SCP03
+SCP11
+T=1
+I2C
+CCID
+CTAPHID
+ISecureElement
+PolicyEngine
+AuditLogger
+Composite evaluation
+User presence
+FIPS 140-3
+Common Criteria
+EAL6+
+EN 419 221-5
+ANSSI
+Qualification renforcée|reinforced qualification
+CSPN
+PCI PTS HSM
+NIST CMVP|CMVP
+CAVP
+ML-KEM
+ML-DSA
+SLH-DSA
+Key ceremony
+M-of-N
+Wrap key
+Attestation
+Audit log
+Capability state|capability states
+requires_firmware
+Identification chain
+ATR|Answer To Reset
+devices.json

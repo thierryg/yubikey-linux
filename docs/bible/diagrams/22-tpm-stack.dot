@@ -1,0 +1,24 @@
+digraph tpmstack {
+  rankdir=TB;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  apps [label="{Applications|tpm2-tools  \| systemd-cryptenroll / systemd-creds / pcrlock\l|clevis  \| ssh-tpm-agent  \| keylime agent\l}"];
+  p11 [label="{tpm2-pkcs11|libtpm2_pkcs11.so\l|sqlite store ~/.tpm2_pkcs11\l}"];
+  ossl [label="{tpm2-openssl|OpenSSL 3 provider 'tpm2'\l}"];
+  fapi [label="{FAPI|JSON policies, key paths\l}"];
+  esys [label="{ESAPI (libtss2-esys)|sessions, HMAC, param encryption\l}"];
+  sys [label="{SAPI (libtss2-sys)|marshalling of TPM2 commands\l}"];
+  tcti [label="{TCTI|device \| tabrmd \| mssim \| swtpm\l}"];
+  abrmd [label="{tpm2-abrmd (optional)|userspace resource manager, D-Bus\l}"];
+  rm [label="{/dev/tpmrm0|kernel resource manager (4.12+)\l}", style=filled, fillcolor="#fff4e0"];
+  raw [label="{/dev/tpm0|raw, exclusive access\l}", style=filled, fillcolor="#fff4e0"];
+  drv [label="{Kernel driver|tpm_crb (fTPM, ACPI CRB)\l|tpm_tis / tpm_tis_spi (dTPM, LPC/SPI)\l}", style=filled, fillcolor="#fff4e0"];
+  hw [label="{TPM 2.0|fTPM (Intel PTT, AMD fTPM, Pluton)\l|dTPM (Infineon, Nuvoton, STMicro)\l}", style=filled, fillcolor="#f1eafa"];
+  apps -> fapi; apps -> esys;
+  p11 -> fapi; p11 -> esys; ossl -> esys;
+  fapi -> esys -> sys -> tcti;
+  tcti -> rm [label="device:/dev/tpmrm0"];
+  tcti -> abrmd [label="tabrmd"];
+  abrmd -> raw;
+  rm -> drv; raw -> drv; drv -> hw;
+}

@@ -1,0 +1,18 @@
+title: Unlocking a LUKS2 volume with a TPM2-sealed key (systemd-cryptenroll --tpm2-device)
+participant F "UEFI firmware\n+ shim/systemd-stub" host
+participant T "TPM 2.0" peer
+participant S "systemd-cryptsetup\n(initrd)" app
+participant H "LUKS2 header\n(systemd-tpm2 token)" kernel
+phase : Measured boot
+F -> T : PCR_Extend PCR 0-7 (firmware, Secure Boot state)
+F -> T : PCR_Extend PCR 11/12 (UKI sections, cmdline)
+phase : Unseal
+S -> H : read token tpm2-blob, tpm2-pcrs, tpm2-policy-hash
+S -> T : TPM2_Load(sealed object under SRK)
+S -> T : TPM2_StartAuthSession (policy, salted)
+S -> T : TPM2_PolicyPCR (+ PolicyAuthValue if PIN)
+S -> T : TPM2_Unseal
+T --> S : secret (only if PCR digest matches policy)
+S -> H : open keyslot with secret
+H --> S : volume key
+note T : wrong PCR values = TPM_RC_POLICY_FAIL, fall back to recovery key

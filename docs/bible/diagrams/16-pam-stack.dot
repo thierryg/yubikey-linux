@@ -1,0 +1,18 @@
+digraph pam {
+  rankdir=LR;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  app [label="{PAM-aware application|sudo, su, login, sshd\lgdm-password, lightdm, sddm\lpolkit-agent-helper-1\l|pam_start(service)\lpam_authenticate()\lpam_acct_mgmt()\lpam_chauthtok()\lpam_open_session()\l}"];
+  lib [label="{libpam.so|reads /etc/pam.d/SERVICE\lfalls back to /etc/pam.d/other\l|dispatches to four stacks\l}"];
+  conf [label="{/etc/pam.d/SERVICE|auth ...\laccount ...\lpassword ...\lsession ...\l@include / include / substack\l}"];
+  auth [label="{auth stack|pam_u2f.so\lpam_yubico.so\lpam_unix.so\lpam_sss.so\l}"];
+  acct [label="{account stack|pam_unix.so\lpam_access.so\lpam_nologin.so\l}"];
+  pw [label="{password stack|pam_pwquality.so\lpam_unix.so\l}"];
+  sess [label="{session stack|pam_systemd.so\lpam_limits.so\lpam_env.so\l}"];
+  conv [label="{conversation function|prompts, cue text\lsupplied by the application\l}"];
+  app -> lib [label="API calls"];
+  lib -> conf [label="parse"];
+  lib -> auth; lib -> acct; lib -> pw; lib -> sess;
+  auth -> conv [label="pam_conv()", style=dashed];
+  conv -> app [style=dashed];
+}

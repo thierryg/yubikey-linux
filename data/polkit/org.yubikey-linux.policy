@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- Lets the GUI elevate the configurator CLI through pkexec.
+     auth_admin (not _keep): every system change asks for authentication. -->
+<policyconfig>
+  <vendor>yubikey-linux</vendor>
+  <vendor_url>https://github.com/</vendor_url>
+  <action id="org.yubikey-linux.configure">
+    <description>Configure hardware security keys and system authentication</description>
+    <description xml:lang="fr">Configurer les clés de sécurité matérielles et l'authentification du système</description>
+    <message>Authentication is required to change the system security configuration</message>
+    <message xml:lang="fr">Une authentification est requise pour modifier la configuration de sécurité du système</message>
+    <icon_name>yubikey-linux</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/opt/yubikey-linux/bin/yubikey-linux-root</annotate>
+  </action>
+</policyconfig>

@@ -1,0 +1,13 @@
+Device type: YubiKey 4
+Serial number: 4444444
+Firmware version: 4.3.4
+Form factor: Keychain (USB-A)
+Enabled USB interfaces: OTP, FIDO, CCID
+
+Applications
+OTP     	Enabled
+FIDO U2F	Enabled
+FIDO2   	Not available
+OATH    	Enabled
+PIV     	Enabled
+OpenPGP 	Enabled

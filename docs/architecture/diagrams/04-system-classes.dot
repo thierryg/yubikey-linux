@@ -1,0 +1,31 @@
+digraph system {
+  rankdir=TB;
+  graph [fontname="DejaVu Sans", fontsize=10, nodesep=0.3, ranksep=0.5];
+  node [shape=record, fontname="DejaVu Sans", fontsize=10, style=filled, fillcolor="#eef3fb", color="#4a6fa5"];
+  edge [fontname="DejaVu Sans", fontsize=9];
+
+  PM [label="{\<\<abstract\>\>\nPackageManager|+family, name\l+runner\l|+is_installed(pkg) : bool\l+is_available(pkg) : bool\l+install_command(pkgs, yes) : argv\l+remove_command(pkgs, yes) : argv\l+refresh_command() : argv\l+alternatives(spec) : list\l+resolve(spec) : str\l+missing(specs) : list\l}"];
+  Apt [label="{AptManager|family=debian, name=apt\l|dpkg-query -W, apt-cache show\lapt-get install --no-install-recommends\l}"];
+  Dnf [label="{DnfManager|family=fedora, name=dnf\l|rpm -q --quiet\ldnf -q list --available\l}"];
+  Rhel [label="{RhelDnfManager|family=rhel\l|+repository_commands(distro)\l(CRB or PowerTools, epel-release)\l}"];
+  Emerge [label="{EmergeManager|family=gentoo, name=emerge\l|qlist -I or /var/db/pkg glob\lemerge --noreplace [--ask]\l}"];
+  Apt -> PM [arrowhead=onormal]; Dnf -> PM [arrowhead=onormal];
+  Rhel -> Dnf [arrowhead=onormal]; Emerge -> PM [arrowhead=onormal];
+  Factory [label="{package_manager_for(distro, runner)|_REGISTRY : family -\> class\l|raises UnsupportedError\l}", fillcolor="#fff4e0", color="#b5852b"];
+  Factory -> PM [style=dashed, label="creates"];
+  Distro [label="{DistroInfo (frozen)|+id, name, version_id\l+id_like, pretty_name, family\l|+supported : bool\l+major_version : int\l}", fillcolor="#e6f4e6", color="#4a8a4a"];
+  Factory -> Distro [style=dashed, label="family"];
+
+  Dep [label="{Dependency (frozen)|+id, kind, probe\l+description, packages\l+required, group, used_by\l|+packages_for(family)\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+  Cat [label="{DependencyCatalog|+raw, dependencies\l|+get(id), groups()\l+all_packages(family, groups)\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+  Chk [label="{DependencyChecker|+runner, catalog\l-_glob, _exists, _module\l|+check_one(dep) : DependencyStatus\l+check(ids) : DependencyReport\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+  Rep [label="{DependencyReport|+statuses\l|+present(id), missing\l+missing_required, ok\l+missing_for(usage)\l+packages_to_install(family, groups)\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+  Cat -> Dep [arrowtail=diamond, dir=back, label="*"];
+  Chk -> Cat [style=dashed];
+  Chk -> Rep [style=dashed, label="produces"];
+
+  Udev [label="{UdevManager|+runner, rules_dirs, rules_path\l|+status(db) : UdevStatus\l+install_plan(db) : Plan\l+remove_plan() : Plan\l+node_access(nodes)\l}", fillcolor="#fdf0e6", color="#b5652b"];
+  Svc [label="{ServiceManager|+runner, init\l|+status(unit, openrc_name)\l+enable_changes(unit, openrc_name)\l}", fillcolor="#fdf0e6", color="#b5652b"];
+  Auto [label="{AutostartManager|+path\l|+enabled(), enable(), disable()\l}", fillcolor="#fdf0e6", color="#b5652b"];
+  Desk [label="{DesktopInfo (frozen)|+name, session_type, has_display\l|+tray_supported, tray_hint\l}", fillcolor="#fdf0e6", color="#b5652b"];
+}

@@ -1,0 +1,25 @@
+title: WireGuard private key protected at rest by the OpenPGP card
+participant U "User\n(yubikey-linux-wg)" host
+participant G "gpg + gpg-agent" app
+participant K "OpenPGP card" peer
+participant S "sudo" app
+participant W "wg / wg-quick" app
+participant N "Kernel\nWireGuard module" kernel
+phase : Enrollment (wireguard usage, once)
+U -> W : wg genkey, wg pubkey (stdin)
+U -> G : gpg --encrypt -r card-key (stdin)
+G --> U : IFACE.key.gpg (0600), IFACE.pub
+U -> U : write IFACE.conf without PrivateKey
+phase : Bring-up
+U -> S : sudo wg-quick up IFACE
+S -> W : create interface, addresses, routes
+W -> N : interface up, no private key yet (fails closed)
+U -> G : gpg --decrypt IFACE.key.gpg
+G -> K : PIN + touch, PSO:DECIPHER
+K --> G : session key
+G --> U : private key on stdout
+U -> S : pipe | sudo wg set IFACE private-key /dev/stdin
+S -> W : wg set reads the pipe
+W -> N : set private key (netlink)
+N -> N : Noise IK handshakes with the peer
+note N : key stays in kernel memory until 'wg-quick down'; root can read it back

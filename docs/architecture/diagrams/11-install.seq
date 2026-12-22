@@ -1,0 +1,34 @@
+title: sudo scripts/install.sh on a desktop workstation
+participant O "Operator" peer
+participant I "install.sh\n(root)" host
+participant Y "ykl\n(python3 -B, source tree)" app
+participant P "Package manager\n(apt, dnf, emerge)" ctrl
+participant F "File system\n(/opt, /etc, /usr)" kernel
+participant M "Manifest\n/var/lib/.../install-manifest" kernel
+participant U "runuser\n(invoking user)" app
+O -> I : sudo scripts/install.sh
+phase : Detection
+I -> I : /etc/os-release -> family ; desktop from user session /proc/PID/environ
+I -> P : install python3 if older than 3.8 or missing
+phase : Application
+I -> F : refuse PREFIX not created by the installer (.yubikey-linux marker)
+I -> F : copy src/yubikey_linux without bytecode, launchers, yubikey-linux-root, uninstall.sh
+I -> M : prefix, dir, file entries
+phase : Dependencies
+I -> P : enable EPEL and CRB (RHEL family), refresh metadata
+I -> Y : deps resolve --family F --group G...
+Y --> I : missing package names
+I -> O : Install N package(s)? [Y/n]
+I -> P : bulk install, else one by one
+I -> M : package entries (only those now installed)
+phase : System files and services
+I -> Y : udev render (from the knowledge base)
+I -> F : udev rules, polkit policy, icon, desktop entry, systemd user unit
+I -> F : udevadm control --reload-rules ; trigger
+I -> P : systemctl enable --now pcscd.socket (or rc-update add pcscd)
+I -> M : service or openrc entry
+phase : User session
+I -> U : yubikey-linux autostart enable (if accepted)
+I -> M : autostart entry
+I -> I : yubikey-linux doctor (self check)
+I -> U : setsid tray and GUI (if accepted)

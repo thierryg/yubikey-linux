@@ -1,0 +1,180 @@
+ISO/IEC 7816|ISO 7816
+Answer-To-Reset|ATR
+APDU|application protocol data unit
+status word|SW1 SW2
+AID|application identifier
+CCID|Chip/Smart Card Interface Device
+PC/SC
+pcsc-lite
+pcscd
+libccid
+Info.plist
+polkit
+pcsc_scan
+GlobalPlatform
+GlobalPlatformPro|gp.jar
+LIBUSB_ERROR_BUSY
+disable-ccid
+pcsc-shared
+PKCS#11|Cryptoki
+C_Login
+CKA_SENSITIVE
+CKA_EXTRACTABLE
+CKA_ALWAYS_AUTHENTICATE
+p11-kit
+p11-kit-proxy
+PKCS#11 URI|RFC 7512
+OpenSC
+pkcs11-tool
+ykcs11|libykcs11
+yubihsm_pkcs11
+SoftHSM2|SoftHSM
+OpenSSL provider|OpenSSL 3 provider
+pkcs11-provider
+libp11
+tpm2-openssl
+PIV|Personal Identity Verification
+SP 800-73-4
+FIPS 201
+management key
+PUK
+PIN policy
+touch policy
+attestation
+X.509
+CSR|PKCS #10
+CRL|certificate revocation list
+OCSP
+Extended Key Usage|EKU
+Subject Alternative Name|SAN
+ykman
+yubico-piv-tool
+mTLS|mutual TLS
+NSS|modutil
+step-ca
+EJBCA
+SSSD
+p11_child
+pam_pkcs11
+authselect
+OpenPGP card
+scdaemon
+gpg-agent
+pinentry
+keygrip
+shadowed key|stub key
+keytocard
+KDF-DO
+User Interaction Flag|UIF
+PW1|user PIN
+PW3|Admin PIN
+reset code
+offline primary key|offline master key
+enable-ssh-support
+sshcontrol
+CTAPHID
+CTAP1
+CTAP2
+U2F
+FIDO2
+WebAuthn
+authenticatorMakeCredential
+authenticatorGetAssertion
+pinUvAuthToken
+relying party|RP ID
+authenticator data|authData
+AAGUID
+passkey
+discoverable credential|resident key
+user verification
+user presence
+hmac-secret
+libfido2
+hidraw
+uaccess
+COSE
+CBOR
+Yubico OTP
+modhex
+YubiCloud
+HOTP
+TOTP
+OATH applet|YKOATH
+Yubico Authenticator
+challenge-response
+KeePassXC
+PAM|Pluggable Authentication Modules
+pam_u2f
+pamu2fcfg
+pam_yubico
+ykpamcfg
+pamtester
+pam_sss
+pam-auth-update
+control flag
+substack
+authfile|u2f_keys
+origin|appid
+sulogin
+rescue.target
+OpenSSH
+ed25519-sk
+ecdsa-sk
+verify-required
+PubkeyAuthOptions
+ssh-keygen
+ssh-agent
+SecurityKeyProvider
+PKCS11Provider
+authorized_keys
+ProxyJump
+agent forwarding|ForwardAgent
+SSH certificate
+TrustedUserCAKeys
+AuthorizedPrincipalsFile
+KRL|key revocation list
+gpg.format
+user.signingKey
+commit.gpgSign
+allowed signers|allowedSignersFile
+SSHSIG
+gpgsm
+smimesign
+gitsign
+Sigstore
+GPG_TTY
+LUKS2|LUKS
+cryptsetup
+systemd-cryptenroll
+crypttab
+dracut
+Clevis
+yubikey-luks
+OpenVPN
+pkcs11-helper
+strongSwan
+IKEv2
+WireGuard
+802.1X
+EAP-TLS
+wpa_supplicant
+NetworkManager|nmcli
+FreeRADIUS
+rpmsign
+cosign
+HashiCorp Vault|Vault
+auto-unseal
+YubiHSM 2
+TPM 2.0|TPM
+dTPM|discrete TPM
+/dev/tpmrm0
+tpm2-tss
+tpm2-tools
+tpm2-pkcs11
+PCR|Platform Configuration Register
+measured boot
+Endorsement Key|EK
+Storage Root Key|SRK
+systemd-pcrlock
+Unified Kernel Image|UKI
+IMA|Integrity Measurement Architecture

@@ -1,0 +1,29 @@
+digraph archD {
+  rankdir=LR;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10, style=filled, fillcolor="#eef3fb"];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  user [label="{User|YubiKey x2\lFIDO2 + PIV + OpenPGP\l}", fillcolor="#f1eafa"];
+  subgraph cluster_core { label="Trust services"; fontname="DejaVu Sans"; fontsize=10; style=dashed;
+    idp [label="{IdP / IAM|Keycloak, FreeIPA\lOIDC, SAML, WebAuthn\l}", fillcolor="#fff4e0"];
+    pki [label="{PKI|CA keys in HSM\l}", fillcolor="#fff4e0"];
+    sshca [label="{SSH CA|key in HSM\l}", fillcolor="#fff4e0"];
+    radius [label="{FreeRADIUS|EAP-TLS\l}", fillcolor="#fff4e0"];
+    siem [label="{Logging / SIEM}"];
+  }
+  subgraph cluster_targets { label="Protected resources"; fontname="DejaVu Sans"; fontsize=10; style=dashed;
+    linux [label="{Linux servers|PAM (pam-u2f, sssd PIV)\lsshd: sk keys, SSH certs\l}", fillcolor="#e6f4e6"];
+    net [label="{Wired / Wi-Fi|802.1X\l}", fillcolor="#e6f4e6"];
+    vpn [label="{VPN}", fillcolor="#e6f4e6"];
+    pve [label="{Proxmox VE / PBS}", fillcolor="#e6f4e6"];
+    git [label="{GitLab|GPG/SSH-signed commits\l}", fillcolor="#e6f4e6"];
+  }
+  user -> idp [label="WebAuthn"];
+  user -> linux [label="FIDO2 / PIV"];
+  user -> net [label="PIV cert"];
+  user -> vpn; user -> git [label="signed commits"];
+  pki -> user [label="PIV certs", style=dashed];
+  sshca -> linux [label="trusted CA", style=dashed];
+  pki -> radius [style=dashed]; radius -> net;
+  idp -> pve; idp -> git; idp -> vpn;
+  linux -> siem; radius -> siem; idp -> siem; pki -> siem;
+}

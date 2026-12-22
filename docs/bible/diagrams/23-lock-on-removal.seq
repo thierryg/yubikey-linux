@@ -1,0 +1,21 @@
+title: Session lock when the security key is unplugged
+participant U "User" host
+participant K "Security key\n(USB device)" peer
+participant KR "Kernel\nUSB core" kernel
+participant UD "systemd-udevd" app
+participant LC "loginctl" app
+participant LD "systemd-logind" app
+participant DE "Desktop session\n(screen locker)" app
+phase : Configuration (lock-on-removal usage)
+U -> UD : write 80-yubikey-linux-lock.rules
+U -> UD : udevadm control --reload-rules
+phase : Removal
+U -> K : pulls the key out
+KR -> KR : device disconnected, interfaces unbound
+KR -> UD : uevent ACTION=remove DEVTYPE=usb_device PRODUCT=1050/407/543
+UD -> UD : match ENV{PRODUCT}=="1050/407/*" (sysfs ATTRS gone)
+UD -> LC : RUN+=/usr/bin/loginctl lock-sessions
+LC -> LD : D-Bus LockSessions()
+LD -> DE : Lock signal on every session
+DE -> DE : show lock screen
+note DE : unlocking goes through PAM again (key required, Chapter 16)

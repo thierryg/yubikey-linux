@@ -1,0 +1,22 @@
+digraph layout {
+  rankdir=LR;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  subgraph cluster_off { label="Offline workstation (air-gapped, encrypted backup)"; fontname="DejaVu Sans"; fontsize=10;
+    master [label="{Primary key [C]|ed25519 or RSA4096\l+certifies UIDs and subkeys\l+never on daily machine\l}"];
+    rev [label="{Revocation certificate|openpgp-revocs.d/FPR.rev\l}"];
+  }
+  subgraph cluster_card { label="OpenPGP card"; fontname="DejaVu Sans"; fontsize=10;
+    sig [label="{SIG slot (C1)|subkey [S]\l+UIF D6\l}"];
+    dec [label="{DEC slot (C2)|subkey [E] cv25519 / RSA\l+UIF D7\l}"];
+    aut [label="{AUT slot (C3)|subkey [A]\l+UIF D8\l}"];
+  }
+  subgraph cluster_daily { label="Daily workstation"; fontname="DejaVu Sans"; fontsize=10;
+    stub [label="{~/.gnupg|public keyring\l+stubs: sec# and ssb\>\l}"];
+  }
+  master -> sig [label="keytocard"];
+  master -> dec [label="keytocard"];
+  master -> aut [label="keytocard"];
+  master -> rev [style=dashed];
+  sig -> stub [label="card-status / fetch", style=dashed];
+}

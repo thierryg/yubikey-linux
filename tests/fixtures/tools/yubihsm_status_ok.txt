@@ -1,0 +1,6 @@
+status=OK
+serial=*
+version=3.0.4
+pid=4242
+address=localhost
+port=12345

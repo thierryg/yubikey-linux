@@ -1,0 +1,24 @@
+title: Unlocking a LUKS2 volume with a FIDO2 token (systemd-cryptsetup, hmac-secret)
+participant S "systemd-cryptsetup\n(initrd)" host
+participant H "LUKS2 header\n(JSON tokens)" kernel
+participant L "libfido2\n(hidraw)" app
+participant K "FIDO2\nauthenticator" peer
+participant D "dm-crypt\n(kernel)" kernel
+phase : Token discovery
+S -> H : read token type systemd-fido2
+H --> S : credential ID, salt, rp=io.systemd.cryptsetup, PIN/UP/UV flags
+phase : hmac-secret assertion
+S -> S : ask PIN via plymouth / console (if clientPin required)
+S -> L : fido_dev_get_assert(rp, credential ID, hmac-salt)
+L -> K : ClientPIN getPinUvAuthToken (0x06)
+K --> L : pinUvAuthToken
+L -> K : authenticatorGetAssertion (0x02) + hmac-secret ext
+K -> K : wait for touch (user presence)
+K --> L : assertion + encrypted HMAC-SHA-256(CredRandom, salt)
+L --> S : 32-byte hmac output
+phase : Keyslot unlock
+S -> S : base64(hmac output) = LUKS passphrase
+S -> H : open keyslot bound to token (argon2id + AF merge)
+H --> S : volume key
+S -> D : DM_TABLE_LOAD crypt target with volume key
+note D : volume key lives in kernel keyring / dm table only

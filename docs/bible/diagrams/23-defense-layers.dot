@@ -1,0 +1,25 @@
+digraph defense_layers {
+  rankdir=TB;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  attacker [label="{Adversaries|remote password guesser\lphisher\luser-level malware\llocal privilege escalation\lphysical / USB attacker\l}", style=filled, fillcolor="#fde8e8"];
+  l1 [label="{Layer 1: authentication policy|PAM: key on sudo, su, login, polkit (Chapter 16)\lno nullok, faillock\lsudo: timestamp_timeout=0, use_pty, logfile\llock sessions on key removal (udev + loginctl)\l}"];
+  l2 [label="{Layer 2: remote access|sshd: PasswordAuthentication no\lKbdInteractiveAuthentication no\lsk- algorithms only, verify-required\lSSH user CA in PIV slot 9c\l}"];
+  l3 [label="{Layer 3: kernel|sysctl baseline (ASLR, kptr/dmesg restrict,\lBPF, Yama ptrace, protected_*, network)\lMAC: SELinux / AppArmor\l}"];
+  l4 [label="{Layer 4: devices|USBGuard allow-list\lunused key applications disabled\l}"];
+  l5 [label="{Layer 5: accountability|auditd watches on PAM, sudoers, sshd,\ludev, usbguard, crypttab, pkcs11\l}"];
+  l6 [label="{Layer 6: platform integrity|Secure Boot, kernel lockdown\lLUKS2 (Chapter 19), TPM 2.0 (Chapter 22)\l}"];
+  l7 [label="{Layer 7: operations|firewall, automatic updates, reboots\ltime synchronization (TOTP, certificates)\l}"];
+  key [label="{Hardware key|FIDO2 / PIV / OpenPGP\lPIN + touch\lnon-exportable private keys\l}", style=filled, fillcolor="#e6f4e6"];
+  audit [label="{Posture dashboard|54 read-only checks\lweighted score, grade A-F\l}", style=filled, fillcolor="#eef3fb"];
+  attacker -> l1 [label="tries every\lfallback path"];
+  attacker -> l2; attacker -> l4;
+  l1 -> key [label="requires"];
+  l2 -> key [label="requires"];
+  l3 -> l1 [label="isolates agents\land sessions", style=dashed];
+  l6 -> l3 [label="kernel is the\linstalled one", style=dashed];
+  l5 -> l1 [label="detects\lweakening", style=dashed];
+  l4 -> key [label="allow-listed", style=dashed];
+  audit -> l1 [style=dotted]; audit -> l2 [style=dotted]; audit -> l3 [style=dotted];
+  audit -> l4 [style=dotted]; audit -> l5 [style=dotted]; audit -> l6 [style=dotted]; audit -> l7 [style=dotted];
+}

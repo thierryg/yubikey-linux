@@ -1,0 +1,26 @@
+title: gpg --sign with a key on an OpenPGP card
+participant G "gpg" app
+participant A "gpg-agent" app
+participant P "pinentry" app
+participant S "scdaemon" host
+participant C "OpenPGP card" peer
+phase : Locate key
+G -> A : PKSIGN for keygrip (shadowed key)
+A -> S : SCD SERIALNO openpgp
+S -> C : SELECT 00 A4 04 00 06 D2 76 00 01 24 01
+C --> S : 90 00
+S -> C : GET DATA 00 CA 00 6E (application related data)
+C --> S : 6E ... C5 fingerprints ... 90 00
+phase : User verification
+A -> P : GETPIN (PW1)
+P --> A : PIN (or KDF-hashed PIN)
+A -> S : SCD PKSIGN keygrip
+S -> C : VERIFY 00 20 00 81 Lc PW1
+C --> S : 90 00 (or 63 Cx: x tries left)
+phase : Signature
+S -> C : PSO:CDS 00 2A 9E 9A Lc DigestInfo or hash
+note C : UIF D6 = on: blink and wait for touch
+C --> S : signature 90 00
+S --> A : D signature
+A --> G : signature value
+note C : digital signature counter (7A/93) incremented

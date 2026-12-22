@@ -1,0 +1,38 @@
+digraph tree {
+  rankdir=TB;
+  node [shape=box, style="rounded,filled", fillcolor="#eef3fb", fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  q0 [label="Need hardware key protection?", shape=diamond, fillcolor="#fff4e0"];
+  q1 [label="Personal credentials\n(one user)?", shape=diamond, fillcolor="#fff4e0"];
+  q2 [label="Payment card processing\n(PIN, CVV, EMV)?", shape=diamond, fillcolor="#fff4e0"];
+  q3 [label="National qualification or\neIDAS QSCD required?", shape=diamond, fillcolor="#fff4e0"];
+  q4 [label="Workloads mainly in one\npublic cloud?", shape=diamond, fillcolor="#fff4e0"];
+  q5 [label="Cloud services must use\nthe key natively?", shape=diamond, fillcolor="#fff4e0"];
+  q6 [label="Throughput > ~100 ops/s\nor HA required?", shape=diamond, fillcolor="#fff4e0"];
+  q7 [label="Mainframe estate?", shape=diamond, fillcolor="#fff4e0"];
+  soft [label="SoftHSM2 / TPM\n(dev, CI, low assurance)", fillcolor="#e6f4e6"];
+  sk [label="Security key\n(YubiKey, Nitrokey 3)", fillcolor="#e6f4e6"];
+  pay [label="Payment HSM\n(payShield, Atalla, Excrypt, Crypt2pay)", fillcolor="#e6f4e6"];
+  qual [label="Qualified HSM\n(Proteccio, CryptoServer CP5,\nLuna/nShield CC configs)", fillcolor="#e6f4e6"];
+  kms [label="Cloud KMS / Managed HSM\n(CMK, BYOK)", fillcolor="#e6f4e6"];
+  chsm [label="Dedicated cloud HSM\n(AWS CloudHSM, Azure Cloud HSM,\nOCI Dedicated KMS)", fillcolor="#e6f4e6"];
+  ibm [label="IBM Crypto Express", fillcolor="#e6f4e6"];
+  net [label="Network / PCIe GP HSM\n(Luna, nShield 5, u.trust, Primus)", fillcolor="#e6f4e6"];
+  usb [label="USB HSM\n(YubiHSM 2, Nitrokey HSM 2,\nSmartCard-HSM)", fillcolor="#e6f4e6"];
+  q0 -> soft [label="no (lab only)"];
+  q0 -> q1 [label="yes"];
+  q1 -> sk [label="yes"];
+  q1 -> q2 [label="no"];
+  q2 -> pay [label="yes"];
+  q2 -> q3 [label="no"];
+  q3 -> qual [label="yes"];
+  q3 -> q4 [label="no"];
+  q4 -> q5 [label="yes"];
+  q5 -> kms [label="yes"];
+  q5 -> chsm [label="no"];
+  q4 -> q7 [label="no"];
+  q7 -> ibm [label="yes"];
+  q7 -> q6 [label="no"];
+  q6 -> net [label="yes"];
+  q6 -> usb [label="no"];
+}

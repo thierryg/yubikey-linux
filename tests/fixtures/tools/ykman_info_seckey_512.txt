@@ -1,0 +1,8 @@
+Device type: Security Key by Yubico
+Firmware version: 5.1.2
+Form factor: Keychain (USB-A)
+Enabled USB interfaces: FIDO
+
+Applications
+FIDO U2F	Enabled
+FIDO2   	Enabled

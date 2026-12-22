@@ -1,0 +1,13 @@
+title: Legacy U2F (CTAP1) registration and authentication, raw APDUs in CTAPHID_MSG
+participant C "U2F client\n(browser, pam_u2f)" app
+participant T "U2F token" host
+phase : Register
+C -> T : CTAPHID_MSG 00 01 03 00 Lc=64 challengeParam(32) appParam(32)
+T --> C : SW 69 85 (test of user presence not satisfied)
+C -> T : retry until touch
+T --> C : 05 | pubkey(65) | L | keyHandle | attestation cert | ECDSA sig | 90 00
+phase : Authenticate
+C -> T : CTAPHID_MSG 00 02 03 00 Lc chal(32) app(32) L keyHandle
+T -> T : unwrap key handle, check appParam
+T --> C : UP(1) | counter(4) | ECDSA sig | 90 00
+note T : wrong appParam or foreign handle gives SW 6A 80

@@ -1,0 +1,4 @@
+/dev/hidraw4: vendor=0x1050, product=0x0407 (Yubico YubiKey OTP+FIDO+CCID)
+/dev/hidraw7: vendor=0x20A0, product=0x42B1 (Nitrokey Nitrokey FIDO2 2.4.0)
+not a device line
+/dev/hidraw9: vendor=0x096e, product=0x0858

@@ -1,0 +1,23 @@
+digraph chain {
+  rankdir=LR;
+  node [shape=box, style="rounded,filled", fillcolor="#eef3fb", fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  usb [label="USB device\n(sysfs: VID, PID,\nproduct, interfaces)", fillcolor="#fff4e0"];
+  r1 [label="1. VID:PID\n(vidpid)"];
+  r2 [label="2. product regex\n(product)"];
+  r3 [label="3. vendor ID only\n(vendor)"];
+  r4 [label="4. interface class\nCCID 0x0B / FIDO 0xF1D0\n(class)"];
+  unk [label="unknown\n(none)", fillcolor="#fdf0e6"];
+  prov [label="Providers probe:\nykman, gpg, fido2-token,\npkcs11-tool, yubihsm-shell", fillcolor="#e6f4e6"];
+  pcsc [label="PC/SC card\n(ATR)", fillcolor="#fff4e0"];
+  atr [label="ATR regex\n(atr)"];
+  tpm [label="/sys/class/tpm/tpmN", fillcolor="#fff4e0"];
+  tpmd [label="TpmDetector\n(sysfs)"];
+  caps [label="Capabilities with states:\navailable / unavailable /\nunsupported / requires_firmware /\nunknown", fillcolor="#f1eafa"];
+  usb -> r1;
+  r1 -> r2 [label="no match"]; r2 -> r3 [label="no match"]; r3 -> r4 [label="no match"]; r4 -> unk [label="no match"];
+  r1 -> prov [label="match"]; r2 -> prov; r3 -> prov; r4 -> prov; unk -> prov [style=dashed];
+  pcsc -> atr -> prov;
+  tpm -> tpmd -> caps;
+  prov -> caps;
+}

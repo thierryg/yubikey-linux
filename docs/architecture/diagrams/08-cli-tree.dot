@@ -1,0 +1,23 @@
+digraph cli {
+  rankdir=LR;
+  graph [fontname="DejaVu Sans", fontsize=10, nodesep=0.12, ranksep=0.5];
+  node [shape=record, fontname="DejaVu Sans", fontsize=9, style=filled, fillcolor="#eef3fb", color="#4a6fa5"];
+  edge [fontname="DejaVu Sans", fontsize=8, color="#777777"];
+  root [label="{yubikey-linux|--version  -v/-vv  --json\l--dry-run  --lang CODE\l}", fillcolor="#e6f4e6", color="#4a8a4a"];
+  doctor [label="doctor (default)"];
+  devices [label="{devices|--all  --watch  --no-probe\l--interval S\l}"];
+  device [label="device ID"];
+  audit [label="{audit|--domain D (repeatable)\l--failed\l}"];
+  usages [label="usages"];
+  usage [label="{usage show\|plan\|apply\|test\|revert ID|-o KEY=VALUE (repeatable)\l-y/--yes  --user NAME\l}"];
+  wizard [label="{wizard [ID]|--advanced\l}"];
+  deps [label="{deps check\|packages\|resolve\|install|--family F  --group G\l--missing  -y\l}"];
+  udev [label="{udev status\|install\|remove\|render|-y\l}"];
+  autostart [label="autostart enable\|disable\|status"];
+  journal [label="{journal|--all  --revert-all\l}"];
+  language [label="language [CODE]"];
+  api [label="{api serve\|token|--port N\l}"];
+  gui [label="{gui|--advanced  --page P\l}"];
+  tray [label="tray"];
+  root -> {doctor devices device audit usages usage wizard deps udev autostart journal language api gui tray};
+}

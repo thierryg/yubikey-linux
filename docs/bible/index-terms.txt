@@ -1,0 +1,506 @@
+# Index terms (merged from index-terms-*.txt). One term per line, aliases separated by |.
+Hardware Security Module|HSM
+Secure Element|SE
+Trusted Platform Module|TPM
+TPM 2.0|TPM
+firmware TPM|fTPM
+discrete TPM|dTPM
+Trusted Execution Environment|TEE
+ARM TrustZone|TrustZone
+Secure Enclave
+Intel SGX|SGX
+smart card
+cryptographic token
+security key
+hardware password manager
+cryptographic module
+cryptographic boundary
+Atalla Box
+ISO/IEC 7816|ISO 7816
+APDU|application protocol data unit
+JavaCard|Java Card
+GlobalPlatform
+SCP03
+SCP11
+PKCS#11|Cryptoki
+PC/SC
+pcsc-lite|pcscd
+CCID|Chip/Smart Card Interface Device
+CTAPHID
+HID usage page 0xF1D0|0xF1D0
+YubiKey
+YubiKey NEO
+YubiKey 5
+YubiHSM 2|YubiHSM
+Yubico OTP
+Nitrokey
+SmartCard-HSM
+OpenPGP card
+PIV|Personal Identity Verification
+FIDO Alliance
+U2F
+FIDO2
+WebAuthn
+CTAP2
+passkey|passkeys
+attestation|Attestation
+FIDO Metadata Service|MDS
+HOTP
+TOTP
+OATH
+secure microcontroller|secure MCU
+TRNG
+DRBG
+PCR|Platform Configuration Register
+measured boot
+Secure Boot
+Storage Root Key|SRK
+key hierarchy
+master key
+Security World
+M-of-N|quorum
+STRIDE
+side-channel attack|side channel
+Simple Power Analysis|SPA
+Differential Power Analysis|DPA
+Correlation Power Analysis|CPA
+electromagnetic analysis|EM analysis
+fault injection
+voltage glitching|glitch
+masking
+blinding
+tamper evident|tamper evidence
+tamper responsive|tamper response
+zeroization
+ROCA|CVE-2017-15361
+EUCLEAK
+YSA-2019-02
+YSA-2024-03
+TPM-Fail
+Minerva
+faulTPM
+Foreshadow
+Hidden Number Problem|lattice attack
+AES
+AES-GCM|GCM
+AES-CCM|CCM
+AES Key Wrap|RFC 3394|KWP
+SHA-2|SHA-256
+SHA-3|SHAKE
+HMAC
+HKDF
+SP 800-108
+SP 800-90A
+SP 800-90B
+RSA
+PKCS#1 v1.5
+RSA-PSS|PSS
+OAEP
+ECDSA
+EdDSA|Ed25519
+X25519|Curve25519
+P-256
+Brainpool
+ECDH
+post-quantum cryptography|PQC
+Shor's algorithm|Shor
+Grover's algorithm|Grover
+harvest now, decrypt later|HNDL
+ML-KEM|FIPS 203
+ML-DSA|FIPS 204
+SLH-DSA|FIPS 205
+FN-DSA|Falcon
+HQC
+LMS
+XMSS
+SP 800-208
+hybrid key exchange|X25519MLKEM768
+CNSA 2.0
+oqs-provider
+key lifecycle
+crypto-period|cryptoperiod
+SP 800-57
+SP 800-130
+key ceremony|Key ceremony
+key escrow
+DKEK|Device Key Encryption Key
+Shamir secret sharing|secret sharing
+revocation
+CKA_EXTRACTABLE
+FIPS 140-3
+FIPS 140-2
+ISO/IEC 19790
+CMVP
+CAVP
+ESV
+Common Criteria|ISO/IEC 15408
+EAL
+AVA_VAN
+Protection Profile|PP
+PP-0084
+EN 419 221-5
+ANSSI
+CSPN
+qualification
+eIDAS
+QSCD
+EUCC
+Cyber Resilience Act|CRA
+NIS2
+PCI PTS HSM
+FIDO certification
+Answer-To-Reset|ATR
+status word|SW1 SW2
+AID|application identifier
+pcscd
+libccid
+Info.plist
+polkit
+pcsc_scan
+GlobalPlatformPro|gp.jar
+LIBUSB_ERROR_BUSY
+disable-ccid
+pcsc-shared
+C_Login
+CKA_SENSITIVE
+CKA_ALWAYS_AUTHENTICATE
+p11-kit
+p11-kit-proxy
+PKCS#11 URI|RFC 7512
+OpenSC
+pkcs11-tool
+ykcs11|libykcs11
+yubihsm_pkcs11
+SoftHSM2|SoftHSM
+OpenSSL provider|OpenSSL 3 provider
+pkcs11-provider
+libp11
+tpm2-openssl
+SP 800-73-4
+FIPS 201
+management key
+PUK
+PIN policy
+touch policy
+X.509
+CSR|PKCS #10
+CRL|certificate revocation list
+OCSP
+Extended Key Usage|EKU
+Subject Alternative Name|SAN
+ykman
+yubico-piv-tool
+mTLS|mutual TLS
+NSS|modutil
+step-ca
+EJBCA
+SSSD
+p11_child
+pam_pkcs11
+authselect
+scdaemon
+gpg-agent
+pinentry
+keygrip
+shadowed key|stub key
+keytocard
+KDF-DO
+User Interaction Flag|UIF
+PW1|user PIN
+PW3|Admin PIN
+reset code
+offline primary key|offline master key
+enable-ssh-support
+sshcontrol
+CTAP1
+authenticatorMakeCredential
+authenticatorGetAssertion
+pinUvAuthToken
+relying party|RP ID
+authenticator data|authData
+AAGUID
+discoverable credential|resident key
+user verification
+user presence|User presence
+hmac-secret
+libfido2
+hidraw
+uaccess
+COSE
+CBOR
+modhex
+YubiCloud
+OATH applet|YKOATH
+Yubico Authenticator
+challenge-response
+KeePassXC
+PAM|Pluggable Authentication Modules
+pam_u2f
+pamu2fcfg
+pam_yubico
+ykpamcfg
+pamtester
+pam_sss
+pam-auth-update
+control flag
+substack
+authfile|u2f_keys
+origin|appid
+sulogin
+rescue.target
+OpenSSH
+ed25519-sk
+ecdsa-sk
+verify-required
+PubkeyAuthOptions
+ssh-keygen
+ssh-agent
+SecurityKeyProvider
+PKCS11Provider
+authorized_keys
+ProxyJump
+agent forwarding|ForwardAgent
+SSH certificate
+TrustedUserCAKeys
+AuthorizedPrincipalsFile
+KRL|key revocation list
+gpg.format
+user.signingKey
+commit.gpgSign
+allowed signers|allowedSignersFile
+SSHSIG
+gpgsm
+smimesign
+gitsign
+Sigstore
+GPG_TTY
+LUKS2|LUKS
+cryptsetup
+systemd-cryptenroll
+crypttab
+dracut
+Clevis
+yubikey-luks
+OpenVPN
+pkcs11-helper
+strongSwan
+IKEv2
+WireGuard
+802.1X
+EAP-TLS
+wpa_supplicant
+NetworkManager|nmcli
+FreeRADIUS
+rpmsign
+cosign
+HashiCorp Vault|Vault
+auto-unseal
+dTPM|discrete TPM
+/dev/tpmrm0
+tpm2-tss
+tpm2-tools
+tpm2-pkcs11
+Endorsement Key|EK
+systemd-pcrlock
+Unified Kernel Image|UKI
+IMA|Integrity Measurement Architecture
+yubihsm-connector
+yubihsm-shell
+libyubihsm
+python-yubihsm
+yubihsm-setup
+Nitrokey HSM 2
+Nitrokey 3
+Nitrokey Start
+Nitrokey Pro 2
+NetHSM
+CardContact
+sc-hsm-tool
+sc-hsm-embedded
+Key domain|key domains
+Luna USB HSM 7
+Luna Network HSM 7
+Luna 8
+Luna PCIe HSM 7
+Luna Backup HSM 7
+Luna PED|PED
+Data Protection on Demand|DPoD
+payShield 10K|payShield
+ProtectServer
+CipherTrust Manager
+Thales
+Entrust
+nShield Edge
+nShield 5c
+nShield 5s
+nShield as a Service
+Operator Card Set|OCS
+Administrator Card Set|ACS
+CodeSafe
+nCipher
+Utimaco
+u.trust
+CryptoServer CP5
+Atalla AT1000|Atalla
+Securosys
+Primus
+CyberVault
+VaultContainers
+Futurex
+Excrypt
+VirtuCrypt
+CryptoHub
+Crypto4A
+QxHSM
+QASM
+Eviden
+Trustway Proteccio|Proteccio
+Crypt2pay
+IDEMIA
+Sphere HSM
+IBM Crypto Express|Crypto Express
+Hyper Protect Crypto Services
+Marvell
+LiquidSecurity
+Microchip
+ATECC608|ATECC608B
+Infineon
+OPTIGA Trust M
+OPTIGA TPM
+NXP
+SE050|EdgeLock SE050
+SE051
+Plug & Trust
+Swissbit
+iShield Key
+Fortanix
+YubiKey Bio
+YubiKey 5 FIPS
+Security Key series
+Google Titan|Titan Security Key
+SoloKeys|Solo 2
+OnlyKey
+Feitian
+Token2
+Thetis
+Gnuk
+pico-hsm
+pico-fido
+OpenSK
+Tillitis TKey|TKey
+Trussed
+AWS CloudHSM|CloudHSM
+hsm2m.medium
+AWS KMS
+External Key Store|XKS
+Azure Cloud HSM
+Azure Dedicated HSM
+Managed HSM
+Azure Payment HSM
+Google Cloud HSM|Cloud HSM
+Cloud EKM
+OCI Dedicated KMS|Dedicated KMS
+IBM Cloud HSM
+BYOK|bring your own key
+HYOK|hold your own key
+Multi-tenant KMS
+Single-tenant
+Dogtag
+FreeIPA
+OpenBao
+OpenDNSSEC
+pam-u2f
+Proxmox
+GitLab
+Git signing|signed commits
+RP2040
+RP2350
+BOOTSEL
+SWD
+Platform SCP03
+T=1
+I2C
+ISecureElement
+PolicyEngine
+AuditLogger
+Composite evaluation
+EAL6+
+Qualification renforcée|reinforced qualification
+NIST CMVP|CMVP
+Wrap key
+Audit log
+Capability state|capability states
+requires_firmware
+Identification chain
+ATR|Answer To Reset
+devices.json
+threat model
+defense in depth
+sudoers|sudoers.d
+timestamp_timeout
+use_pty
+visudo
+pam_faillock|faillock
+nullok
+yescrypt
+lock on key removal|lock-on-removal
+loginctl lock-sessions|loginctl
+systemd-logind|logind
+sshd_config
+PasswordAuthentication
+KbdInteractiveAuthentication
+PermitRootLogin
+PubkeyAcceptedAlgorithms
+SSH certificate authority|SSH CA
+sysctl
+kernel.kptr_restrict|kptr_restrict
+kernel.dmesg_restrict|dmesg_restrict
+unprivileged_bpf_disabled
+bpf_jit_harden
+Yama|ptrace_scope
+kexec_load_disabled
+user namespaces|unprivileged_userns_clone|max_user_namespaces
+modules_disabled
+ldisc_autoload
+protected_symlinks|protected_hardlinks|protected_fifos|protected_regular
+suid_dumpable
+rp_filter|reverse-path filtering
+ICMP redirects|accept_redirects
+tcp_syncookies|SYN cookies
+Kernel Self-Protection Project|KSPP
+USBGuard
+BadUSB
+usbguard generate-policy
+auditd
+augenrules
+ausearch|aureport
+kernel lockdown
+SELinux
+AppArmor
+nftables|firewalld|ufw
+unattended-upgrades|dnf-automatic
+time synchronization|chrony|systemd-timesyncd
+security posture dashboard|posture dashboard
+severity weight
+CIS Benchmarks
+Ansible Vault|ansible-vault
+vault password client script|vault-pass-client
+vault_identity_list
+vault_password_file
+password-store|pass (password-store)
+.gpg-id
+SOPS
+.sops.yaml|creation_rules
+encrypted_regex
+age-plugin-yubikey
+KSOPS
+Flux
+helm-secrets
+.rpmmacros|_gpg_name
+debsign
+reprepro|aptly
+wg-quick
+PresharedKey
+workload identity federation
+secret rotation
+gitleaks|secret scanner

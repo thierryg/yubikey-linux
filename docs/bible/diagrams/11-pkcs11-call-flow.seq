@@ -1,0 +1,30 @@
+title: PKCS#11 signing session with a PIV token
+participant A "Application" app
+participant M "PKCS#11 module\n(ykcs11 / OpenSC)" host
+participant P "pcscd" host
+participant T "Token\n(PIV applet)" peer
+phase : Initialization
+A -> M : C_Initialize(CKF_OS_LOCKING_OK)
+A -> M : C_GetSlotList(tokenPresent=TRUE)
+M -> P : SCardListReaders / SCardConnect
+A -> M : C_GetTokenInfo(slot)
+M -> T : SELECT PIV, GET DATA CHUID
+T --> M : 90 00
+A -> M : C_OpenSession(SERIAL)
+phase : Login and object lookup
+A -> M : C_Login(CKU_USER, PIN)
+M -> T : VERIFY 00 20 00 80 08 PIN
+T --> M : 90 00 (or 63 Cx)
+A -> M : C_FindObjectsInit(CKO_PRIVATE_KEY, CKA_ID=01)
+A -> M : C_FindObjects / C_FindObjectsFinal
+M --> A : key handle
+phase : Signature
+A -> M : C_SignInit(CKM_ECDSA_SHA256, key)
+A -> M : C_Sign(data)
+M -> M : SHA-256(data) in software
+M -> T : GENERAL AUTHENTICATE 00 87 11 9A (hash)
+T -> T : touch check, ECDSA inside the chip
+T --> M : DER signature, 90 00
+M --> A : raw r||s
+phase : Teardown
+A -> M : C_Logout / C_CloseSession / C_Finalize

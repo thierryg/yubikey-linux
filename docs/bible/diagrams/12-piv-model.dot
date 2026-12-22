@@ -1,0 +1,26 @@
+digraph piv {
+  rankdir=LR;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  applet [label="{PIV applet|AID A000000308000010000100\l}"];
+  subgraph cluster_auth { label="Authenticators"; fontname="DejaVu Sans"; fontsize=10; style=dashed;
+    pin [label="{PIN (80)|6-8 chars, 3 tries\l}"];
+    puk [label="{PUK (81)|unblocks PIN\l}"];
+    mgm [label="{Management key (9B)|3DES / AES\lauthorizes writes, keygen\l}"];
+  }
+  subgraph cluster_slots { label="Key slots and certificate objects"; fontname="DejaVu Sans"; fontsize=10; style=dashed;
+    s9a [label="{9A PIV Authentication|cert 5FC105\lPIN once\l}"];
+    s9c [label="{9C Digital Signature|cert 5FC10A\lPIN always\l}"];
+    s9d [label="{9D Key Management|cert 5FC10B\lPIN once, decrypt / ECDH\l}"];
+    s9e [label="{9E Card Authentication|cert 5FC101\lno PIN\l}"];
+    sret [label="{82..95 Retired 1-20|cert 5FC10D..5FC120\l}"];
+    sf9 [label="{F9 Attestation (Yubico)|signed by Yubico PIV CA\l}"];
+  }
+  objs [label="{Data objects|CHUID 5FC102, CCC 5FC107\lPrinted info 5FC109\lDiscovery 7E, Key history 5FC10C\l}"];
+  applet -> pin; applet -> puk; applet -> mgm;
+  applet -> s9a; applet -> s9c; applet -> s9d; applet -> s9e; applet -> sret; applet -> sf9;
+  applet -> objs;
+  puk -> pin [label="RESET RETRY COUNTER", style=dashed];
+  sf9 -> s9a [label="ATTEST", style=dotted];
+  mgm -> objs [label="PUT DATA", style=dashed];
+}

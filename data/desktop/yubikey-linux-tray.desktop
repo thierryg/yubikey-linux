@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Security Key Tray
+Comment=Tray icon of the security key configurator (device notifications)
+Exec=yubikey-linux-tray
+TryExec=yubikey-linux-tray
+Icon=yubikey-linux
+Terminal=false
+NoDisplay=true
+Categories=System;Security;
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=5

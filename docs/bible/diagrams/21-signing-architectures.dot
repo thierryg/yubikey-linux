@@ -1,0 +1,25 @@
+digraph sign {
+  rankdir=TB;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  subgraph cluster_human { label="Interactive (human in the loop)"; fontname="DejaVu Sans"; fontsize=10;
+    dev [label="{Release manager laptop|YubiKey: OpenPGP / PIV / FIDO2\l|PIN + touch per signature\l}", style=filled, fillcolor="#f1eafa"];
+    tagged [label="{Signed tag / release\l|git tag -s, gpg --detach-sign\l}"];
+    dev -> tagged;
+  }
+  subgraph cluster_auto { label="Automated (CI/CD)"; fontname="DejaVu Sans"; fontsize=10;
+    ci [label="{CI runner|ephemeral, untrusted build env\l|holds only an OIDC token\l}"];
+    svc [label="{Signing service|policy: branch, reviewer, provenance\l|audit log\l}", style=filled, fillcolor="#e6f4e6"];
+    hsm [label="{Key backend|network HSM (PKCS#11)\l|cloud KMS (awskms://, gcpkms://)\l|YubiHSM 2 via connector\l}", style=filled, fillcolor="#fff4e0"];
+    sig [label="{Sigstore keyless|Fulcio short-lived cert\l|Rekor transparency log\l}", style=filled, fillcolor="#eef3fb"];
+    ci -> svc [label="sign request + OIDC token"];
+    svc -> hsm [label="C_Sign / KMS Sign"];
+    ci -> sig [label="cosign sign (workload identity)"];
+  }
+  repo [label="{Artifact stores|APT/YUM repo, OCI registry\l|Helm OCI charts, release pages\l}"];
+  verify [label="{Consumers|apt signed-by, dnf gpgcheck\l|cosign verify / admission policy\l}"];
+  tagged -> repo;
+  svc -> repo [label="signatures"];
+  sig -> repo [label="signature + bundle"];
+  repo -> verify;
+}

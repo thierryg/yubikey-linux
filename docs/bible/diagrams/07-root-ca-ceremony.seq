@@ -1,0 +1,31 @@
+title: Root CA key ceremony with a YubiHSM 2 and an air-gapped workstation
+participant W "Witness /\nAuditor" app
+participant A "Ceremony\nAdministrator" host
+participant K "Key custodians\n(M of N)" app
+participant P "Air-gapped host\nOpenSSL + PKCS#11" kernel
+participant H "YubiHSM 2" ctrl
+phase : Preparation
+W -> W : verify tamper-evident bag numbers against last record
+A -> P : boot verified live OS (checksum read aloud)
+A -> H : unseal HSM, plug into air-gapped host
+phase : Generation
+K -> P : custodian 1 enters authentication key password
+P -> H : open authenticated session (SCP03-derived)
+P -> H : generate-asymmetric ecp384, id 0x0100, sign-ecdsa
+H -> H : generate key with internal DRBG
+H --> P : public key
+P -> H : sign-attestation-certificate (attestation id 0)
+H --> P : attestation certificate
+W -> W : record hashes of public key and attestation
+phase : Backup
+K -> P : custodians 2..M reconstruct the backup wrap key shares
+P -> H : get-wrapped key 0x0100 under wrap key 0x0200
+H --> P : AES-CCM wrapped blob to backup media
+phase : Certificate
+P -> H : C_Sign(TBSCertificate) via pkcs11-provider
+H --> P : ECDSA P-384 signature
+P -> P : assemble self-signed root certificate
+A -> W : read SHA-256 fingerprint aloud
+phase : Closing
+A -> H : close session, unplug
+W -> W : seal HSM and backups in new bags, sign ceremony report

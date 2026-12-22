@@ -1,0 +1,785 @@
+{
+ "schema_version": 1,
+ "comment": "Knowledge base of hardware security devices. A 'match' block is evaluated by the identification chain (VID/PID first, then product regex, then vendor ID, then USB interface class; ATR rules are matched against PC/SC readers by KnowledgeBase.by_atr). 'usb_interfaces' lists the USB transports a PID exposes; real applet capabilities are confirmed at run time by the device providers (ykman, gpg, fido2-token, pkcs11-tool). 'confidence' tells how the entry was established: 'vidpid' = documented USB ID, 'product' = product string match only, 'atr' = smart-card ATR match (regex on the hex ATR, no separators), 'vendor' = vendor ID only.",
+ "vendors": {
+  "1050": "Yubico",
+  "20a0": "Nitrokey",
+  "1209": "pid.codes (open hardware, e.g. SoloKeys)",
+  "0483": "STMicroelectronics (SoloKeys v1)",
+  "18d1": "Google",
+  "096e": "Feitian",
+  "1d50": "OpenMoko (OnlyKey)",
+  "0529": "Thales / SafeNet (Aladdin)",
+  "2ab6": "Raspberry Pi (RP2040 based projects)",
+  "2e8a": "Raspberry Pi"
+ },
+ "categories": {
+  "authentication_device": "Authentication device (FIDO2 / U2F / OTP)",
+  "cryptographic_token": "Cryptographic token (OpenPGP / PIV / PKCS#11)",
+  "security_key": "Multi-function hardware security key",
+  "hsm": "Hardware Security Module",
+  "trusted_platform": "Trusted platform hardware (TPM / Secure Element)",
+  "secret_manager": "Hardware secret / password manager",
+  "smartcard_reader": "Smart-card reader or CCID token",
+  "unknown": "Unclassified device"
+ },
+ "devices": [
+  {
+   "id": "yubikey-gen1-otp",
+   "vendor": "Yubico",
+   "model": "YubiKey (Gen 1/2, Standard)",
+   "category": "authentication_device",
+   "match": {
+    "vid": "1050",
+    "pid": "0010"
+   },
+   "usb_interfaces": [
+    "otp"
+   ],
+   "capabilities": [
+    "otp_yubico",
+    "challenge_response",
+    "static_password"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "yubikey-neo-otp",
+   "vendor": "Yubico",
+   "model": "YubiKey NEO (OTP)",
+   "category": "security_key",
+   "match": {
+    "vid": "1050",
+    "pid": "0110"
+   },
+   "usb_interfaces": [
+    "otp"
+   ],
+   "capabilities": [
+    "otp_yubico",
+    "challenge_response",
+    "static_password"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "yubikey-neo-otp-ccid",
+   "vendor": "Yubico",
+   "model": "YubiKey NEO (OTP+CCID)",
+   "category": "security_key",
+   "match": {
+    "vid": "1050",
+    "pid": "0111"
+   },
+   "usb_interfaces": [
+    "otp",
+    "ccid"
+   ],
+   "capabilities": [
+    "otp_yubico",
+    "challenge_response",
+    "static_password",
+    "openpgp",
+    "piv",
+    "oath_totp",
+    "oath_hotp"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "yubikey-neo-ccid",
+   "vendor": "Yubico",
+   "model": "YubiKey NEO (CCID)",
+   "category": "security_key",
+   "match": {
+    "vid": "1050",
+    "pid": "0112"
+   },
+   "usb_interfaces": [
+    "ccid"
+   ],
+   "capabilities": [
+    "openpgp",
+    "piv",
+    "oath_totp",
+    "oath_hotp"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "yubikey-neo-fido",
+   "vendor": "Yubico",
+   "model": "YubiKey NEO (FIDO)",
+   "category": "security_key",
+   "match": {
+    "vid": "1050",
+    "pid": "0113"
+   },
+   "usb_interfaces": [
+    "fido"
+   ],
+   "capabilities": [
+    "fido_u2f"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "yubikey-neo-otp-fido",
+   "vendor": "Yubico",
+   "model": "YubiKey NEO (OTP+FIDO)",
+   "category": "security_key",
+   "match": {
+    "vid": "1050",
+    "pid": "0114"
+   },
+   "usb_interfaces": [
+    "otp",
+    "fido"
+   ],
+   "capabilities": [
+    "otp_yubico",
+    "challenge_response",
+    "fido_u2f"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "yubikey-neo-fido-ccid",
+   "vendor": "Yubico",
+   "model": "YubiKey NEO (FIDO+CCID)",
+   "category": "security_key",
+   "match": {
+    "vid": "1050",
+    "pid": "0115"
+   },
+   "usb_interfaces": [
+    "fido",
+    "ccid"
+   ],
+   "capabilities": [
+    "fido_u2f",
+    "openpgp",
+    "piv",
+    "oath_totp",
+    "oath_hotp"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "yubikey-neo-all",
+   "vendor": "Yubico",
+   "model": "YubiKey NEO (OTP+FIDO+CCID)",
+   "category": "security_key",
+   "match": {
+    "vid": "1050",
+    "pid": "0116"
+   },
+   "usb_interfaces": [
+    "otp",
+    "fido",
+    "ccid"
+   ],
+   "capabilities": [
+    "otp_yubico",
+    "challenge_response",
+    "fido_u2f",
+    "openpgp",
+    "piv",
+    "oath_totp",
+    "oath_hotp"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "yubico-security-key-u2f",
+   "vendor": "Yubico",
+   "model": "Security Key by Yubico (U2F/FIDO2)",
+   "category": "authentication_device",
+   "match": {
+    "vid": "1050",
+    "pid": "0120"
+   },
+   "usb_interfaces": [
+    "fido"
+   ],
+   "capabilities": [
+    "fido_u2f",
+    "fido2"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "yubikey-4-5-otp",
+   "vendor": "Yubico",
+   "model": "YubiKey 4/5 (OTP only enabled)",
+   "category": "security_key",
+   "match": {
+    "vid": "1050",
+    "pid": "0401"
+   },
+   "usb_interfaces": [
+    "otp"
+   ],
+   "capabilities": [
+    "otp_yubico",
+    "challenge_response",
+    "static_password"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "yubikey-4-5-fido",
+   "vendor": "Yubico",
+   "model": "YubiKey 4/5 or Security Key series (FIDO only enabled)",
+   "category": "security_key",
+   "match": {
+    "vid": "1050",
+    "pid": "0402"
+   },
+   "usb_interfaces": [
+    "fido"
+   ],
+   "capabilities": [
+    "fido_u2f",
+    "fido2"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "yubikey-4-5-otp-fido",
+   "vendor": "Yubico",
+   "model": "YubiKey 4/5 (OTP+FIDO)",
+   "category": "security_key",
+   "match": {
+    "vid": "1050",
+    "pid": "0403"
+   },
+   "usb_interfaces": [
+    "otp",
+    "fido"
+   ],
+   "capabilities": [
+    "otp_yubico",
+    "challenge_response",
+    "static_password",
+    "fido_u2f",
+    "fido2"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "yubikey-4-5-ccid",
+   "vendor": "Yubico",
+   "model": "YubiKey 4/5 (CCID only enabled)",
+   "category": "security_key",
+   "match": {
+    "vid": "1050",
+    "pid": "0404"
+   },
+   "usb_interfaces": [
+    "ccid"
+   ],
+   "capabilities": [
+    "openpgp",
+    "piv",
+    "oath_totp",
+    "oath_hotp",
+    "pkcs11"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "yubikey-4-5-otp-ccid",
+   "vendor": "Yubico",
+   "model": "YubiKey 4/5 (OTP+CCID)",
+   "category": "security_key",
+   "match": {
+    "vid": "1050",
+    "pid": "0405"
+   },
+   "usb_interfaces": [
+    "otp",
+    "ccid"
+   ],
+   "capabilities": [
+    "otp_yubico",
+    "challenge_response",
+    "static_password",
+    "openpgp",
+    "piv",
+    "oath_totp",
+    "oath_hotp",
+    "pkcs11"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "yubikey-4-5-fido-ccid",
+   "vendor": "Yubico",
+   "model": "YubiKey 4/5 (FIDO+CCID)",
+   "category": "security_key",
+   "match": {
+    "vid": "1050",
+    "pid": "0406"
+   },
+   "usb_interfaces": [
+    "fido",
+    "ccid"
+   ],
+   "capabilities": [
+    "fido_u2f",
+    "fido2",
+    "openpgp",
+    "piv",
+    "oath_totp",
+    "oath_hotp",
+    "pkcs11"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "yubikey-4-5-all",
+   "vendor": "Yubico",
+   "model": "YubiKey 4/5 (OTP+FIDO+CCID)",
+   "category": "security_key",
+   "match": {
+    "vid": "1050",
+    "pid": "0407"
+   },
+   "usb_interfaces": [
+    "otp",
+    "fido",
+    "ccid"
+   ],
+   "capabilities": [
+    "otp_yubico",
+    "challenge_response",
+    "static_password",
+    "fido_u2f",
+    "fido2",
+    "openpgp",
+    "piv",
+    "oath_totp",
+    "oath_hotp",
+    "pkcs11"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "yubikey-plus",
+   "vendor": "Yubico",
+   "model": "YubiKey Plus (OTP+FIDO)",
+   "category": "security_key",
+   "match": {
+    "vid": "1050",
+    "pid": "0410"
+   },
+   "usb_interfaces": [
+    "otp",
+    "fido"
+   ],
+   "capabilities": [
+    "otp_yubico",
+    "challenge_response",
+    "fido_u2f"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "yubihsm2",
+   "vendor": "Yubico",
+   "model": "YubiHSM 2",
+   "category": "hsm",
+   "match": {
+    "vid": "1050",
+    "pid": "0030"
+   },
+   "usb_interfaces": [
+    "vendor"
+   ],
+   "capabilities": [
+    "hsm_native",
+    "pkcs11",
+    "rsa",
+    "ecc",
+    "eddsa",
+    "aes",
+    "hmac"
+   ],
+   "confidence": "vidpid",
+   "notes": "Accessed through yubihsm-connector (HTTP on 127.0.0.1:12345) or directly by libyubihsm over USB; PKCS#11 via yubihsm_pkcs11.so."
+  },
+  {
+   "id": "nitrokey-pro",
+   "vendor": "Nitrokey",
+   "model": "Nitrokey Pro / Pro 2",
+   "category": "cryptographic_token",
+   "match": {
+    "vid": "20a0",
+    "pid": "4108"
+   },
+   "usb_interfaces": [
+    "ccid",
+    "hid"
+   ],
+   "capabilities": [
+    "openpgp",
+    "oath_totp",
+    "oath_hotp",
+    "pkcs11"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "nitrokey-storage",
+   "vendor": "Nitrokey",
+   "model": "Nitrokey Storage / Storage 2",
+   "category": "cryptographic_token",
+   "match": {
+    "vid": "20a0",
+    "pid": "4109"
+   },
+   "usb_interfaces": [
+    "ccid",
+    "hid",
+    "mass_storage"
+   ],
+   "capabilities": [
+    "openpgp",
+    "oath_totp",
+    "oath_hotp",
+    "pkcs11"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "nitrokey-start",
+   "vendor": "Nitrokey",
+   "model": "Nitrokey Start (Gnuk)",
+   "category": "cryptographic_token",
+   "match": {
+    "vid": "20a0",
+    "pid": "4211"
+   },
+   "usb_interfaces": [
+    "ccid"
+   ],
+   "capabilities": [
+    "openpgp"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "nitrokey-hsm2",
+   "vendor": "Nitrokey",
+   "model": "Nitrokey HSM / HSM 2 (SmartCard-HSM)",
+   "category": "hsm",
+   "match": {
+    "vid": "20a0",
+    "pid": "4230"
+   },
+   "usb_interfaces": [
+    "ccid"
+   ],
+   "capabilities": [
+    "smartcard_hsm",
+    "pkcs11",
+    "rsa",
+    "ecc",
+    "aes"
+   ],
+   "confidence": "vidpid",
+   "notes": "Uses the CardContact SmartCard-HSM applet; PKCS#11 through OpenSC (opensc-pkcs11.so) or sc-hsm-embedded."
+  },
+  {
+   "id": "nitrokey-fido-u2f",
+   "vendor": "Nitrokey",
+   "model": "Nitrokey FIDO U2F",
+   "category": "authentication_device",
+   "match": {
+    "vid": "20a0",
+    "pid": "4287"
+   },
+   "usb_interfaces": [
+    "fido"
+   ],
+   "capabilities": [
+    "fido_u2f"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "nitrokey-fido2",
+   "vendor": "Nitrokey",
+   "model": "Nitrokey FIDO2",
+   "category": "authentication_device",
+   "match": {
+    "vid": "20a0",
+    "pid": "42b1"
+   },
+   "usb_interfaces": [
+    "fido"
+   ],
+   "capabilities": [
+    "fido_u2f",
+    "fido2"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "nitrokey-3",
+   "vendor": "Nitrokey",
+   "model": "Nitrokey 3 (A/C, mini, NFC)",
+   "category": "security_key",
+   "match": {
+    "vid": "20a0",
+    "pid": "42b2"
+   },
+   "usb_interfaces": [
+    "fido",
+    "ccid"
+   ],
+   "capabilities": [
+    "fido_u2f",
+    "fido2",
+    "openpgp",
+    "piv",
+    "oath_totp",
+    "oath_hotp",
+    "pkcs11"
+   ],
+   "confidence": "vidpid",
+   "notes": "OpenPGP, PIV and OATH availability depends on the firmware release (opcard / piv-authenticator / secrets app)."
+  },
+  {
+   "id": "solokey-v1",
+   "vendor": "SoloKeys",
+   "model": "Solo (v1)",
+   "category": "authentication_device",
+   "match": {
+    "vid": "0483",
+    "pid": "a2ca"
+   },
+   "usb_interfaces": [
+    "fido"
+   ],
+   "capabilities": [
+    "fido_u2f",
+    "fido2"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "solokey-v2",
+   "vendor": "SoloKeys",
+   "model": "Solo 2",
+   "category": "authentication_device",
+   "match": {
+    "vid": "1209",
+    "pid": "beee"
+   },
+   "usb_interfaces": [
+    "fido",
+    "ccid"
+   ],
+   "capabilities": [
+    "fido_u2f",
+    "fido2"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "google-titan-v2",
+   "vendor": "Google",
+   "model": "Titan Security Key (USB-C, 2023+)",
+   "category": "authentication_device",
+   "match": {
+    "vid": "18d1",
+    "pid": "5026"
+   },
+   "usb_interfaces": [
+    "fido"
+   ],
+   "capabilities": [
+    "fido_u2f",
+    "fido2"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "google-titan-feitian",
+   "vendor": "Google",
+   "model": "Titan Security Key (Feitian-built)",
+   "category": "authentication_device",
+   "match": {
+    "vid": "096e",
+    "pid": "0858"
+   },
+   "usb_interfaces": [
+    "fido"
+   ],
+   "capabilities": [
+    "fido_u2f"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "onlykey",
+   "vendor": "CryptoTrust",
+   "model": "OnlyKey",
+   "category": "secret_manager",
+   "match": {
+    "vid": "1d50",
+    "pid": "60fc"
+   },
+   "usb_interfaces": [
+    "hid",
+    "fido"
+   ],
+   "capabilities": [
+    "fido_u2f",
+    "fido2",
+    "oath_totp",
+    "static_password",
+    "challenge_response"
+   ],
+   "confidence": "vidpid"
+  },
+  {
+   "id": "feitian-generic",
+   "vendor": "Feitian",
+   "model": "Feitian security key / token",
+   "category": "authentication_device",
+   "match": {
+    "vid": "096e"
+   },
+   "usb_interfaces": [],
+   "capabilities": [],
+   "confidence": "vendor",
+   "notes": "Vendor-level match; capabilities are probed at run time."
+  },
+  {
+   "id": "safenet-etoken",
+   "vendor": "Thales (SafeNet)",
+   "model": "SafeNet eToken / Luna family token",
+   "category": "cryptographic_token",
+   "match": {
+    "vid": "0529"
+   },
+   "usb_interfaces": [
+    "ccid"
+   ],
+   "capabilities": [
+    "pkcs11"
+   ],
+   "confidence": "vendor",
+   "notes": "Requires the vendor SafeNet Authentication Client (libeToken.so) or Luna client (libCryptoki2_64.so)."
+  },
+  {
+   "id": "thales-luna-usb-hsm",
+   "vendor": "Thales",
+   "model": "Luna USB HSM",
+   "category": "hsm",
+   "match": {
+    "product_regex": "(?i)luna"
+   },
+   "usb_interfaces": [],
+   "capabilities": [
+    "pkcs11",
+    "hsm_native"
+   ],
+   "confidence": "product",
+   "notes": "Driven by the Thales Luna client (proprietary). Identification relies on the USB product string."
+  },
+  {
+   "id": "swissbit-ishield",
+   "vendor": "Swissbit",
+   "model": "iShield Key",
+   "category": "authentication_device",
+   "match": {
+    "product_regex": "(?i)ishield"
+   },
+   "usb_interfaces": [
+    "fido"
+   ],
+   "capabilities": [
+    "fido_u2f",
+    "fido2"
+   ],
+   "confidence": "product"
+  },
+  {
+   "id": "smartcard-hsm-atr",
+   "vendor": "CardContact",
+   "model": "SmartCard-HSM (card, USB token, MicroSD)",
+   "category": "hsm",
+   "match": {
+    "atr_regex": "48534D31"
+   },
+   "usb_interfaces": [
+    "ccid"
+   ],
+   "capabilities": [
+    "smartcard_hsm",
+    "pkcs11",
+    "rsa",
+    "ecc",
+    "aes"
+   ],
+   "confidence": "atr",
+   "notes": "The ATR historical bytes carry the ASCII marker 'HSM1'."
+  },
+  {
+   "id": "yubikey-ccid-atr",
+   "vendor": "Yubico",
+   "model": "YubiKey (CCID interface, identified by ATR)",
+   "category": "security_key",
+   "match": {
+    "atr_regex": "597562694B6579"
+   },
+   "usb_interfaces": [
+    "ccid"
+   ],
+   "capabilities": [
+    "openpgp",
+    "piv",
+    "oath_totp",
+    "oath_hotp",
+    "pkcs11"
+   ],
+   "confidence": "atr",
+   "notes": "The ATR historical bytes carry the ASCII marker 'YubiKey'."
+  },
+  {
+   "id": "openpgp-card-atr",
+   "vendor": "Various",
+   "model": "OpenPGP card (ISO 7816 / CCID)",
+   "category": "cryptographic_token",
+   "match": {
+    "atr_regex": "0031[CF]573C001"
+   },
+   "usb_interfaces": [
+    "ccid"
+   ],
+   "capabilities": [
+    "openpgp"
+   ],
+   "confidence": "atr"
+  },
+  {
+   "id": "rp2040-se050-oshw",
+   "vendor": "Open hardware",
+   "model": "RP2040 + NXP SE050 USB HSM (project prototype)",
+   "category": "hsm",
+   "match": {
+    "product_regex": "(?i)se050"
+   },
+   "usb_interfaces": [
+    "vendor"
+   ],
+   "capabilities": [],
+   "confidence": "product",
+   "notes": "Reserved for the companion open-hardware device; capabilities are reported by the device itself."
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+title: WebAuthn authentication (navigator.credentials.get) over CTAP2
+participant R "Relying Party\nserver" peer
+participant B "Browser\n(WebAuthn client)" app
+participant K "Authenticator" host
+R --> B : PublicKeyCredentialRequestOptions (challenge, rpId, allowCredentials, userVerification)
+B -> B : clientDataJSON {type webauthn.get, challenge, origin}
+B -> K : 0x02 getAssertion {1 rpId, 2 clientDataHash, 3 allowList, 5 options, 6 pinUvAuthParam}
+K -> K : find credential for SHA-256(rpId), unwrap or look up key
+K --> B : KEEPALIVE UPNEEDED
+K -> K : touch (UP), PIN token or biometrics (UV)
+K -> K : sign authData || clientDataHash, increment signCount
+K --> B : {1 credential, 2 authData, 3 signature, 4 user (discoverable only)}
+B --> R : AuthenticatorAssertionResponse
+R -> R : verify signature with stored public key
+R -> R : check challenge, origin, rpIdHash, UP/UV flags, signCount
+note R : origin mismatch = phishing attempt rejected

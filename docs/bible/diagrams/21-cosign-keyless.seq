@@ -1,0 +1,23 @@
+title: Sigstore keyless signing from a CI job (cosign)
+participant C "CI job\n(cosign)" host
+participant O "OIDC issuer\n(CI platform)" ctrl
+participant F "Fulcio\n(CA)" peer
+participant R "Rekor\n(transparency log)" peer
+participant G "OCI registry" app
+phase : Identity
+C -> O : request ID token (audience sigstore)
+O --> C : JWT: repo, workflow, ref, sub
+phase : Certificate
+C -> C : generate ephemeral ECDSA P-256 key pair in memory
+C -> F : CSR-like request: public key + proof of possession + ID token
+F -> F : verify token, embed identity in SAN + issuer OID extensions
+F --> C : X.509 cert valid ~10 minutes (logged in CT log)
+phase : Sign and log
+C -> C : sign image digest (simplesigning payload)
+C -> R : upload signature + cert (hashedrekord entry)
+R --> C : signed entry timestamp + inclusion proof
+C -> G : push signature / bundle referencing the digest
+C -> C : discard private key
+phase : Verify (consumer)
+G --> C : signature bundle
+note C : verify chain to Fulcio root, Rekor inclusion, identity + issuer match policy

@@ -1,0 +1,17 @@
+title: Sealing and unsealing a secret to PCR values (tpm2-tools)
+participant A "Admin shell\ntpm2-tools" host
+participant T "TPM 2.0" peer
+phase : Seal
+A -> T : TPM2_CreatePrimary (owner hierarchy, ECC P-256 SRK template)
+T --> A : primary.ctx (transient handle)
+A -> T : TPM2_StartAuthSession (trial) + TPM2_PolicyPCR sha256:0,7
+T --> A : policy digest pcr.policy
+A -> T : TPM2_Create (keyedhash, sealed data, authPolicy = pcr.policy)
+T --> A : seal.pub + seal.priv (encrypted by parent)
+A -> T : TPM2_EvictControl optional: persist at 0x81010001
+phase : Unseal (later boot)
+A -> T : TPM2_Load(primary, seal.pub, seal.priv)
+A -> T : TPM2_StartAuthSession (policy) + TPM2_PolicyPCR sha256:0,7
+T -> T : compare current PCR digest with policy
+A -> T : TPM2_Unseal (policy session)
+T --> A : secret, or TPM_RC_POLICY_FAIL if PCRs differ

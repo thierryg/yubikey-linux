@@ -1,0 +1,24 @@
+title: Hot-plug notification from sysfs polling to the tray
+participant M "DeviceMonitor\nthread" app
+participant E "UsbEnumerator" kernel
+participant I "DeviceInventory" app
+participant B "EventBus" app
+participant T "Tray\n(QObject)" peer
+participant Q "Qt event loop\n(GUI thread)" peer
+phase : Start
+T -> M : start() (prime snapshot, no events)
+phase : Every refresh_interval seconds (default 2 s)
+M -> E : list()
+E --> M : current {id: UsbDevice}
+M -> M : diff with previous snapshot
+M -> I : build(new device) (identification only, no probe)
+I --> M : SecurityDevice (category)
+M -> B : publish(device.added, id, line, model, vendor)
+B -> T : handler(event) in monitor thread
+T -> Q : changed.emit(topic, model) (queued signal)
+M -> B : publish(devices.refreshed, added, removed)
+phase : In the GUI thread
+Q -> T : _on_change(topic, model)
+T -> T : rebuild() menu (devices(probe=False))
+T -> T : showMessage(device added) if notifications enabled
+note M : ordinary USB devices (category unknown) are not announced

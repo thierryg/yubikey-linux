@@ -1,0 +1,1225 @@
+{
+ "schema_version": 1,
+ "comment": "Single source of truth for dependencies: read by the Python dependency checker and by scripts/install.sh (through 'yubikey-linux deps packages'). A package entry 'a|b' means: install the first alternative available in the repositories.",
+ "extra_repositories": {
+  "rhel": {
+   "name": "EPEL",
+   "packages": [
+    "epel-release"
+   ],
+   "notes": "Most Yubico packages for RHEL/Rocky/Alma come from EPEL; CodeReady Builder (crb) must be enabled on EL9."
+  }
+ },
+ "services": [
+  {
+   "id": "pcscd",
+   "systemd": [
+    "pcscd.socket",
+    "pcscd.service"
+   ],
+   "openrc": "pcscd",
+   "required_by": [
+    "piv",
+    "openpgp",
+    "pkcs11",
+    "oath"
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "id": "python3",
+   "kind": "binary",
+   "probe": [
+    "python3"
+   ],
+   "description": "Python 3 interpreter (runs the configurator)",
+   "required": true,
+   "group": "core",
+   "used_by": [],
+   "packages": {
+    "debian": [
+     "python3"
+    ],
+    "fedora": [
+     "python3"
+    ],
+    "rhel": [
+     "python3"
+    ],
+    "gentoo": [
+     "dev-lang/python"
+    ]
+   }
+  },
+  {
+   "id": "pyqt",
+   "kind": "python_module",
+   "probe": [
+    "PyQt5",
+    "PyQt6"
+   ],
+   "description": "Qt bindings for the GUI and the tray icon",
+   "required": false,
+   "group": "gui",
+   "used_by": [
+    "gui",
+    "tray"
+   ],
+   "packages": {
+    "debian": [
+     "python3-pyqt5"
+    ],
+    "fedora": [
+     "python3-qt5"
+    ],
+    "rhel": [
+     "python3-qt5"
+    ],
+    "gentoo": [
+     "dev-python/pyqt6"
+    ]
+   }
+  },
+  {
+   "id": "udevadm",
+   "kind": "binary",
+   "probe": [
+    "udevadm"
+   ],
+   "description": "udev administration tool (reload rules)",
+   "required": true,
+   "group": "core",
+   "used_by": [],
+   "packages": {
+    "debian": [
+     "udev"
+    ],
+    "fedora": [
+     "systemd-udev"
+    ],
+    "rhel": [
+     "systemd-udev"
+    ],
+    "gentoo": [
+     "virtual/udev"
+    ]
+   }
+  },
+  {
+   "id": "pkexec",
+   "kind": "binary",
+   "probe": [
+    "pkexec"
+   ],
+   "description": "polkit helper used by the GUI to run privileged steps",
+   "required": false,
+   "group": "gui",
+   "used_by": [
+    "gui"
+   ],
+   "packages": {
+    "debian": [
+     "pkexec|policykit-1"
+    ],
+    "fedora": [
+     "polkit"
+    ],
+    "rhel": [
+     "polkit"
+    ],
+    "gentoo": [
+     "sys-auth/polkit"
+    ]
+   }
+  },
+  {
+   "id": "notify-send",
+   "kind": "binary",
+   "probe": [
+    "notify-send"
+   ],
+   "description": "desktop notifications (fallback when Qt is absent)",
+   "required": false,
+   "group": "gui",
+   "used_by": [
+    "tray"
+   ],
+   "packages": {
+    "debian": [
+     "libnotify-bin"
+    ],
+    "fedora": [
+     "libnotify"
+    ],
+    "rhel": [
+     "libnotify"
+    ],
+    "gentoo": [
+     "x11-libs/libnotify"
+    ]
+   }
+  },
+  {
+   "id": "lsusb",
+   "kind": "binary",
+   "probe": [
+    "lsusb"
+   ],
+   "description": "USB listing tool (optional cross-check; enumeration uses sysfs)",
+   "required": false,
+   "group": "core",
+   "used_by": [
+    "devices"
+   ],
+   "packages": {
+    "debian": [
+     "usbutils"
+    ],
+    "fedora": [
+     "usbutils"
+    ],
+    "rhel": [
+     "usbutils"
+    ],
+    "gentoo": [
+     "sys-apps/usbutils"
+    ]
+   }
+  },
+  {
+   "id": "ykman",
+   "kind": "binary",
+   "probe": [
+    "ykman"
+   ],
+   "description": "YubiKey Manager CLI (model, firmware, applications, PIV, OATH)",
+   "required": false,
+   "group": "yubikey",
+   "used_by": [
+    "devices",
+    "piv",
+    "oath",
+    "fido2",
+    "openpgp"
+   ],
+   "packages": {
+    "debian": [
+     "yubikey-manager"
+    ],
+    "fedora": [
+     "yubikey-manager"
+    ],
+    "rhel": [
+     "yubikey-manager"
+    ],
+    "gentoo": [
+     "app-crypt/yubikey-manager"
+    ]
+   }
+  },
+  {
+   "id": "gpg",
+   "kind": "binary",
+   "probe": [
+    "gpg",
+    "gpg2"
+   ],
+   "description": "GnuPG (OpenPGP card, Git signing, gpg-agent SSH)",
+   "required": false,
+   "group": "openpgp",
+   "used_by": [
+    "openpgp",
+    "git-signing",
+    "ssh"
+   ],
+   "packages": {
+    "debian": [
+     "gnupg"
+    ],
+    "fedora": [
+     "gnupg2"
+    ],
+    "rhel": [
+     "gnupg2"
+    ],
+    "gentoo": [
+     "app-crypt/gnupg"
+    ]
+   }
+  },
+  {
+   "id": "scdaemon",
+   "kind": "file",
+   "probe": [
+    "/usr/lib/gnupg/scdaemon",
+    "/usr/libexec/scdaemon",
+    "/usr/lib/gnupg2/scdaemon",
+    "/usr/libexec/gnupg/scdaemon"
+   ],
+   "description": "GnuPG smart-card daemon",
+   "required": false,
+   "group": "openpgp",
+   "used_by": [
+    "openpgp"
+   ],
+   "packages": {
+    "debian": [
+     "scdaemon"
+    ],
+    "fedora": [
+     "gnupg2"
+    ],
+    "rhel": [
+     "gnupg2"
+    ],
+    "gentoo": [
+     "app-crypt/gnupg"
+    ]
+   }
+  },
+  {
+   "id": "pinentry",
+   "kind": "binary",
+   "probe": [
+    "pinentry",
+    "pinentry-gnome3",
+    "pinentry-qt",
+    "pinentry-curses"
+   ],
+   "description": "PIN entry dialog used by gpg-agent",
+   "required": false,
+   "group": "openpgp",
+   "used_by": [
+    "openpgp"
+   ],
+   "packages": {
+    "debian": [
+     "pinentry-gnome3|pinentry-qt|pinentry-curses"
+    ],
+    "fedora": [
+     "pinentry-gnome3|pinentry"
+    ],
+    "rhel": [
+     "pinentry-gnome3|pinentry"
+    ],
+    "gentoo": [
+     "app-crypt/pinentry"
+    ]
+   }
+  },
+  {
+   "id": "pcscd",
+   "kind": "binary",
+   "probe": [
+    "pcscd"
+   ],
+   "description": "PC/SC smart-card daemon (CCID access)",
+   "required": false,
+   "group": "smartcard",
+   "used_by": [
+    "devices",
+    "piv",
+    "openpgp",
+    "pkcs11",
+    "oath"
+   ],
+   "packages": {
+    "debian": [
+     "pcscd"
+    ],
+    "fedora": [
+     "pcsc-lite"
+    ],
+    "rhel": [
+     "pcsc-lite"
+    ],
+    "gentoo": [
+     "sys-apps/pcsc-lite"
+    ]
+   }
+  },
+  {
+   "id": "ccid",
+   "kind": "file",
+   "probe": [
+    "/usr/lib/pcsc/drivers/ifd-ccid.bundle",
+    "/usr/lib64/pcsc/drivers/ifd-ccid.bundle",
+    "/usr/lib/x86_64-linux-gnu/pcsc/drivers/ifd-ccid.bundle"
+   ],
+   "description": "CCID driver for pcsc-lite",
+   "required": false,
+   "group": "smartcard",
+   "used_by": [
+    "devices"
+   ],
+   "packages": {
+    "debian": [
+     "libccid"
+    ],
+    "fedora": [
+     "pcsc-lite-ccid"
+    ],
+    "rhel": [
+     "pcsc-lite-ccid"
+    ],
+    "gentoo": [
+     "app-crypt/ccid"
+    ]
+   }
+  },
+  {
+   "id": "pcsc_scan",
+   "kind": "binary",
+   "probe": [
+    "pcsc_scan"
+   ],
+   "description": "PC/SC reader and ATR scanner",
+   "required": false,
+   "group": "smartcard",
+   "used_by": [
+    "devices"
+   ],
+   "packages": {
+    "debian": [
+     "pcsc-tools"
+    ],
+    "fedora": [
+     "pcsc-tools"
+    ],
+    "rhel": [
+     "pcsc-tools"
+    ],
+    "gentoo": [
+     "sys-apps/pcsc-tools"
+    ]
+   }
+  },
+  {
+   "id": "opensc",
+   "kind": "binary",
+   "probe": [
+    "opensc-tool",
+    "pkcs11-tool"
+   ],
+   "description": "OpenSC tools and PKCS#11 module",
+   "required": false,
+   "group": "smartcard",
+   "used_by": [
+    "pkcs11",
+    "piv"
+   ],
+   "packages": {
+    "debian": [
+     "opensc",
+     "opensc-pkcs11"
+    ],
+    "fedora": [
+     "opensc"
+    ],
+    "rhel": [
+     "opensc"
+    ],
+    "gentoo": [
+     "dev-libs/opensc"
+    ]
+   }
+  },
+  {
+   "id": "p11-kit",
+   "kind": "binary",
+   "probe": [
+    "p11-kit"
+   ],
+   "description": "PKCS#11 module registry and proxy",
+   "required": false,
+   "group": "smartcard",
+   "used_by": [
+    "pkcs11"
+   ],
+   "packages": {
+    "debian": [
+     "p11-kit"
+    ],
+    "fedora": [
+     "p11-kit"
+    ],
+    "rhel": [
+     "p11-kit"
+    ],
+    "gentoo": [
+     "app-crypt/p11-kit"
+    ]
+   }
+  },
+  {
+   "id": "ykcs11",
+   "kind": "library",
+   "probe": [
+    "libykcs11.so",
+    "libykcs11.so.2"
+   ],
+   "description": "Yubico PKCS#11 module for PIV",
+   "required": false,
+   "group": "smartcard",
+   "used_by": [
+    "pkcs11",
+    "ssh"
+   ],
+   "packages": {
+    "debian": [
+     "ykcs11"
+    ],
+    "fedora": [
+     "yubico-piv-tool"
+    ],
+    "rhel": [
+     "yubico-piv-tool"
+    ],
+    "gentoo": [
+     "app-crypt/yubico-piv-tool"
+    ]
+   }
+  },
+  {
+   "id": "yubico-piv-tool",
+   "kind": "binary",
+   "probe": [
+    "yubico-piv-tool"
+   ],
+   "description": "Low-level PIV tool",
+   "required": false,
+   "group": "smartcard",
+   "used_by": [
+    "piv"
+   ],
+   "packages": {
+    "debian": [
+     "yubico-piv-tool"
+    ],
+    "fedora": [
+     "yubico-piv-tool"
+    ],
+    "rhel": [
+     "yubico-piv-tool"
+    ],
+    "gentoo": [
+     "app-crypt/yubico-piv-tool"
+    ]
+   }
+  },
+  {
+   "id": "fido2-token",
+   "kind": "binary",
+   "probe": [
+    "fido2-token"
+   ],
+   "description": "libfido2 command-line tools",
+   "required": false,
+   "group": "fido",
+   "used_by": [
+    "devices",
+    "fido2",
+    "ssh"
+   ],
+   "packages": {
+    "debian": [
+     "fido2-tools"
+    ],
+    "fedora": [
+     "fido2-tools"
+    ],
+    "rhel": [
+     "fido2-tools"
+    ],
+    "gentoo": [
+     "dev-libs/libfido2"
+    ]
+   }
+  },
+  {
+   "id": "pam_u2f",
+   "kind": "pam_module",
+   "probe": [
+    "pam_u2f.so"
+   ],
+   "description": "PAM module for FIDO U2F/FIDO2 authentication",
+   "required": false,
+   "group": "pam",
+   "used_by": [
+    "pam"
+   ],
+   "packages": {
+    "debian": [
+     "libpam-u2f"
+    ],
+    "fedora": [
+     "pam-u2f"
+    ],
+    "rhel": [
+     "pam-u2f"
+    ],
+    "gentoo": [
+     "sys-auth/pam_u2f"
+    ]
+   }
+  },
+  {
+   "id": "pamu2fcfg",
+   "kind": "binary",
+   "probe": [
+    "pamu2fcfg"
+   ],
+   "description": "Registers a FIDO credential for pam_u2f",
+   "required": false,
+   "group": "pam",
+   "used_by": [
+    "pam"
+   ],
+   "packages": {
+    "debian": [
+     "pamu2fcfg"
+    ],
+    "fedora": [
+     "pamu2fcfg"
+    ],
+    "rhel": [
+     "pamu2fcfg"
+    ],
+    "gentoo": [
+     "sys-auth/pam_u2f"
+    ]
+   }
+  },
+  {
+   "id": "pam_yubico",
+   "kind": "pam_module",
+   "probe": [
+    "pam_yubico.so"
+   ],
+   "description": "PAM module for Yubico OTP / challenge-response",
+   "required": false,
+   "group": "pam",
+   "used_by": [
+    "pam"
+   ],
+   "packages": {
+    "debian": [
+     "libpam-yubico"
+    ],
+    "fedora": [
+     "pam_yubico"
+    ],
+    "rhel": [
+     "pam_yubico"
+    ],
+    "gentoo": [
+     "sys-auth/yubico-pam"
+    ]
+   }
+  },
+  {
+   "id": "ykpers",
+   "kind": "binary",
+   "probe": [
+    "ykpamcfg",
+    "ykchalresp",
+    "ykinfo"
+   ],
+   "description": "YubiKey personalization tools (challenge-response)",
+   "required": false,
+   "group": "pam",
+   "used_by": [
+    "pam"
+   ],
+   "packages": {
+    "debian": [
+     "yubikey-personalization"
+    ],
+    "fedora": [
+     "ykpers"
+    ],
+    "rhel": [
+     "ykpers"
+    ],
+    "gentoo": [
+     "sys-auth/ykpers"
+    ]
+   }
+  },
+  {
+   "id": "pamtester",
+   "kind": "binary",
+   "probe": [
+    "pamtester"
+   ],
+   "description": "Tests a PAM service without logging in",
+   "required": false,
+   "group": "pam",
+   "used_by": [
+    "pam"
+   ],
+   "packages": {
+    "debian": [
+     "pamtester"
+    ],
+    "fedora": [
+     "pamtester"
+    ],
+    "rhel": [
+     "pamtester"
+    ],
+    "gentoo": [
+     "sys-auth/pamtester"
+    ]
+   }
+  },
+  {
+   "id": "ssh-keygen",
+   "kind": "binary",
+   "probe": [
+    "ssh-keygen",
+    "ssh",
+    "ssh-copy-id"
+   ],
+   "description": "OpenSSH client (FIDO sk keys need OpenSSH >= 8.2)",
+   "required": false,
+   "group": "ssh",
+   "used_by": [
+    "ssh",
+    "git-signing"
+   ],
+   "packages": {
+    "debian": [
+     "openssh-client"
+    ],
+    "fedora": [
+     "openssh-clients"
+    ],
+    "rhel": [
+     "openssh-clients"
+    ],
+    "gentoo": [
+     "net-misc/openssh"
+    ]
+   }
+  },
+  {
+   "id": "git",
+   "kind": "binary",
+   "probe": [
+    "git"
+   ],
+   "description": "Git (commit and tag signing)",
+   "required": false,
+   "group": "git",
+   "used_by": [
+    "git-signing"
+   ],
+   "packages": {
+    "debian": [
+     "git"
+    ],
+    "fedora": [
+     "git"
+    ],
+    "rhel": [
+     "git"
+    ],
+    "gentoo": [
+     "dev-vcs/git"
+    ]
+   }
+  },
+  {
+   "id": "systemd-cryptenroll",
+   "kind": "binary",
+   "probe": [
+    "systemd-cryptenroll"
+   ],
+   "description": "LUKS2 FIDO2/PKCS#11/TPM2 enrollment (systemd >= 248)",
+   "required": false,
+   "group": "luks",
+   "used_by": [
+    "luks"
+   ],
+   "packages": {
+    "debian": [
+     "systemd"
+    ],
+    "fedora": [
+     "systemd"
+    ],
+    "rhel": [
+     "systemd"
+    ],
+    "gentoo": [
+     "sys-apps/systemd"
+    ]
+   }
+  },
+  {
+   "id": "cryptsetup",
+   "kind": "binary",
+   "probe": [
+    "cryptsetup"
+   ],
+   "description": "LUKS volume management",
+   "required": false,
+   "group": "luks",
+   "used_by": [
+    "luks"
+   ],
+   "packages": {
+    "debian": [
+     "cryptsetup"
+    ],
+    "fedora": [
+     "cryptsetup"
+    ],
+    "rhel": [
+     "cryptsetup"
+    ],
+    "gentoo": [
+     "sys-fs/cryptsetup"
+    ]
+   }
+  },
+  {
+   "id": "tpm2-tools",
+   "kind": "binary",
+   "probe": [
+    "tpm2_getcap"
+   ],
+   "description": "TPM 2.0 tools",
+   "required": false,
+   "group": "tpm",
+   "used_by": [
+    "devices"
+   ],
+   "packages": {
+    "debian": [
+     "tpm2-tools"
+    ],
+    "fedora": [
+     "tpm2-tools"
+    ],
+    "rhel": [
+     "tpm2-tools"
+    ],
+    "gentoo": [
+     "app-crypt/tpm2-tools"
+    ]
+   }
+  },
+  {
+   "id": "modutil",
+   "kind": "binary",
+   "probe": [
+    "modutil",
+    "certutil"
+   ],
+   "description": "NSS tools (register PKCS#11 modules in Firefox/Chrome)",
+   "required": false,
+   "group": "web",
+   "used_by": [
+    "browser"
+   ],
+   "packages": {
+    "debian": [
+     "libnss3-tools"
+    ],
+    "fedora": [
+     "nss-tools"
+    ],
+    "rhel": [
+     "nss-tools"
+    ],
+    "gentoo": [
+     "dev-libs/nss"
+    ]
+   }
+  },
+  {
+   "id": "mokutil",
+   "kind": "binary",
+   "probe": [
+    "mokutil"
+   ],
+   "description": "Machine Owner Key enrollment for Secure Boot",
+   "required": false,
+   "group": "platform",
+   "used_by": [
+    "secureboot"
+   ],
+   "packages": {
+    "debian": [
+     "mokutil"
+    ],
+    "fedora": [
+     "mokutil"
+    ],
+    "rhel": [
+     "mokutil"
+    ],
+    "gentoo": [
+     "sys-boot/mokutil"
+    ]
+   }
+  },
+  {
+   "id": "sbsign",
+   "kind": "binary",
+   "probe": [
+    "sbsign"
+   ],
+   "description": "Sign EFI binaries (sbsigntools)",
+   "required": false,
+   "group": "platform",
+   "used_by": [
+    "secureboot"
+   ],
+   "packages": {
+    "debian": [
+     "sbsigntool"
+    ],
+    "fedora": [
+     "sbsigntools"
+    ],
+    "rhel": [
+     "sbsigntools"
+    ],
+    "gentoo": [
+     "app-crypt/sbsigntools"
+    ]
+   }
+  },
+  {
+   "id": "pkcs11-engine",
+   "kind": "library",
+   "probe": [
+    "pkcs11.so",
+    "libpkcs11.so"
+   ],
+   "description": "OpenSSL pkcs11 engine (libp11) used by sbsign/sign-file",
+   "required": false,
+   "group": "platform",
+   "used_by": [
+    "secureboot"
+   ],
+   "packages": {
+    "debian": [
+     "libengine-pkcs11-openssl"
+    ],
+    "fedora": [
+     "openssl-pkcs11"
+    ],
+    "rhel": [
+     "openssl-pkcs11"
+    ],
+    "gentoo": [
+     "dev-libs/libp11"
+    ]
+   }
+  },
+  {
+   "id": "sshd",
+   "kind": "binary",
+   "probe": [
+    "sshd"
+   ],
+   "description": "OpenSSH server",
+   "required": false,
+   "group": "ssh",
+   "used_by": [
+    "sshd-hardening"
+   ],
+   "packages": {
+    "debian": [
+     "openssh-server"
+    ],
+    "fedora": [
+     "openssh-server"
+    ],
+    "rhel": [
+     "openssh-server"
+    ],
+    "gentoo": [
+     "net-misc/openssh"
+    ]
+   }
+  },
+  {
+   "id": "visudo",
+   "kind": "binary",
+   "probe": [
+    "visudo"
+   ],
+   "description": "sudo and its syntax checker",
+   "required": false,
+   "group": "core",
+   "used_by": [
+    "sudo-hardening"
+   ],
+   "packages": {
+    "debian": [
+     "sudo"
+    ],
+    "fedora": [
+     "sudo"
+    ],
+    "rhel": [
+     "sudo"
+    ],
+    "gentoo": [
+     "app-admin/sudo"
+    ]
+   }
+  },
+  {
+   "id": "nmcli",
+   "kind": "binary",
+   "probe": [
+    "nmcli"
+   ],
+   "description": "NetworkManager CLI (802.1X profiles)",
+   "required": false,
+   "group": "network",
+   "used_by": [
+    "eap-tls"
+   ],
+   "packages": {
+    "debian": [
+     "network-manager"
+    ],
+    "fedora": [
+     "NetworkManager"
+    ],
+    "rhel": [
+     "NetworkManager"
+    ],
+    "gentoo": [
+     "net-misc/networkmanager"
+    ]
+   }
+  },
+  {
+   "id": "openvpn",
+   "kind": "binary",
+   "probe": [
+    "openvpn"
+   ],
+   "description": "OpenVPN client",
+   "required": false,
+   "group": "network",
+   "used_by": [
+    "openvpn"
+   ],
+   "packages": {
+    "debian": [
+     "openvpn"
+    ],
+    "fedora": [
+     "openvpn"
+    ],
+    "rhel": [
+     "openvpn"
+    ],
+    "gentoo": [
+     "net-vpn/openvpn"
+    ]
+   }
+  },
+  {
+   "id": "wg",
+   "kind": "binary",
+   "probe": [
+    "wg",
+    "wg-quick"
+   ],
+   "description": "WireGuard tools",
+   "required": false,
+   "group": "network",
+   "used_by": [
+    "wireguard"
+   ],
+   "packages": {
+    "debian": [
+     "wireguard-tools"
+    ],
+    "fedora": [
+     "wireguard-tools"
+    ],
+    "rhel": [
+     "wireguard-tools"
+    ],
+    "gentoo": [
+     "net-vpn/wireguard-tools"
+    ]
+   }
+  },
+  {
+   "id": "pass",
+   "kind": "binary",
+   "probe": [
+    "pass"
+   ],
+   "description": "password-store (GPG-encrypted secrets)",
+   "required": false,
+   "group": "devsecops",
+   "used_by": [
+    "password-store"
+   ],
+   "packages": {
+    "debian": [
+     "pass"
+    ],
+    "fedora": [
+     "pass"
+    ],
+    "rhel": [
+     "pass"
+    ],
+    "gentoo": [
+     "app-admin/pass"
+    ]
+   }
+  },
+  {
+   "id": "sops",
+   "kind": "binary",
+   "probe": [
+    "sops"
+   ],
+   "description": "Mozilla SOPS (not packaged everywhere: see github.com/getsops/sops releases)",
+   "required": false,
+   "group": "devsecops",
+   "used_by": [
+    "sops"
+   ],
+   "packages": {
+    "debian": [
+     "sops"
+    ],
+    "fedora": [
+     "sops"
+    ],
+    "rhel": [
+     "sops"
+    ],
+    "gentoo": [
+     "app-admin/sops"
+    ]
+   }
+  },
+  {
+   "id": "cosign",
+   "kind": "binary",
+   "probe": [
+    "cosign"
+   ],
+   "description": "sigstore cosign with PIV support",
+   "required": false,
+   "group": "devsecops",
+   "used_by": [
+    "cosign"
+   ],
+   "packages": {
+    "debian": [
+     "cosign"
+    ],
+    "fedora": [
+     "cosign"
+    ],
+    "rhel": [
+     "cosign"
+    ],
+    "gentoo": [
+     "dev-go/cosign"
+    ]
+   }
+  },
+  {
+   "id": "ansible",
+   "kind": "binary",
+   "probe": [
+    "ansible-playbook"
+   ],
+   "description": "Ansible",
+   "required": false,
+   "group": "devsecops",
+   "used_by": [
+    "ansible-vault"
+   ],
+   "packages": {
+    "debian": [
+     "ansible"
+    ],
+    "fedora": [
+     "ansible"
+    ],
+    "rhel": [
+     "ansible-core"
+    ],
+    "gentoo": [
+     "app-admin/ansible"
+    ]
+   }
+  },
+  {
+   "id": "usbguard",
+   "kind": "binary",
+   "probe": [
+    "usbguard"
+   ],
+   "description": "USBGuard device authorization",
+   "required": false,
+   "group": "hardening",
+   "used_by": [
+    "usbguard"
+   ],
+   "packages": {
+    "debian": [
+     "usbguard"
+    ],
+    "fedora": [
+     "usbguard"
+    ],
+    "rhel": [
+     "usbguard"
+    ],
+    "gentoo": [
+     "sys-apps/usbguard"
+    ]
+   }
+  },
+  {
+   "id": "auditctl",
+   "kind": "binary",
+   "probe": [
+    "auditctl",
+    "augenrules"
+   ],
+   "description": "Linux audit daemon",
+   "required": false,
+   "group": "hardening",
+   "used_by": [
+    "audit-rules"
+   ],
+   "packages": {
+    "debian": [
+     "auditd"
+    ],
+    "fedora": [
+     "audit"
+    ],
+    "rhel": [
+     "audit"
+    ],
+    "gentoo": [
+     "sys-process/audit"
+    ]
+   }
+  }
+ ]
+}

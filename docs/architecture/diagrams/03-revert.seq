@@ -1,0 +1,20 @@
+title: Reverting journal entries (usage revert / journal --revert-all)
+participant U "CLI" app
+participant A "Application" app
+participant J "Journal" app
+participant X "revert_entry" app
+participant C "Change rebuilt\nfrom record" app
+participant R "CommandRunner" host
+U -> A : revert(usage_id)
+A -> J : active(usage_id)
+J --> A : entries not reverted (oldest first)
+phase : For each entry, newest first
+A -> X : revert_entry(entry, runner)
+X -> C : change_from_record(rec) (records reversed)
+C -> C : block: digest match -> previous_text, else position/anchor
+C -> R : undo command (CommandChange only)
+C --> X : rollback() done or exception
+X --> A : list of errors (empty = success)
+A -> J : mark_reverted(id) when no error (flock journal.json.lock)
+A -> J : else mark_revert_failed(id, errors): entry stays active
+A --> U : {id: errors}

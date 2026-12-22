@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yubikey-linux"
+version = "1.0.0"
+description = "Configurator for hardware security keys, smart cards, TPM and HSMs on GNU/Linux"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.8"
+authors = [{ name = "yubikey-linux contributors" }]
+keywords = ["yubikey", "fido2", "pam", "openpgp", "piv", "hsm", "pkcs11", "hardening"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Security :: Cryptography",
+  "Topic :: System :: Systems Administration :: Authentication/Directory",
+  "Environment :: Console",
+  "Environment :: X11 Applications :: Qt",
+]
+dependencies = []
+
+[project.optional-dependencies]
+gui = ["PyQt5>=5.12"]
+dev = ["pytest>=7", "pytest-cov", "ruff"]
+
+[project.scripts]
+yubikey-linux = "yubikey_linux.cli.main:main"
+
+[project.gui-scripts]
+yubikey-linux-gui = "yubikey_linux.cli.main:gui_main"
+yubikey-linux-tray = "yubikey_linux.cli.main:tray_main"
+
+[project.entry-points."yubikey_linux.providers"]
+# Third-party packages register extra DeviceProvider classes here, e.g.
+# acme = "acme_ykl.provider:AcmeProvider"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+yubikey_linux = ["data/*.json", "data/*.svg", "i18n/locales/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
+addopts = "-p no:cacheprovider"
+
+[tool.ruff]
+line-length = 120
+target-version = "py38"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "N"]
+ignore = ["E501", "UP006", "UP007", "UP035", "B008"]

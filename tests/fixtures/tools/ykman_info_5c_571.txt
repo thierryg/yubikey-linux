@@ -1,0 +1,13 @@
+Device type: YubiKey 5C
+Serial number: 23456789
+Firmware version: 5.7.1
+Form factor: Keychain (USB-C)
+Enabled USB interfaces: FIDO, CCID
+
+Applications
+Yubico OTP     Disabled
+FIDO U2F       Enabled
+FIDO2          Enabled
+OATH           Enabled
+PIV            Enabled
+OpenPGP        Not available

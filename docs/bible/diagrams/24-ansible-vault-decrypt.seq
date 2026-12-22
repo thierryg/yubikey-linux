@@ -1,0 +1,24 @@
+title: Ansible Vault password decrypted by the OpenPGP card through a client script
+participant A "ansible-playbook" app
+participant C "vault-pass-client\n(shell script)" app
+participant G "gpg --decrypt" app
+participant GA "gpg-agent\n+ scdaemon" app
+participant P "pinentry" host
+participant K "OpenPGP card\n(decryption key)" peer
+phase : Start of the run
+A -> A : read vault_identity_list = prod@.../vault-pass-client
+A -> C : exec vault-pass-client --vault-id prod
+C -> C : validate label, select prod.gpg
+C -> G : exec gpg --quiet --batch --decrypt prod.gpg
+G -> GA : PKDECRYPT (wrapped session key)
+GA -> P : ask for the user PIN (PW1) if not cached
+P --> GA : PIN
+GA -> K : VERIFY PW1, then PSO:DECIPHER
+K -> K : wait for touch (UIF dec on)
+K --> GA : session key
+GA --> G : session key
+G -> G : decrypt the 32-byte vault password
+G --> A : password on stdout (pipe)
+phase : Playbook execution
+A -> A : derive vault key (PBKDF2), decrypt vault-encrypted values in memory
+note K : private key never leaves the card; password never written to disk

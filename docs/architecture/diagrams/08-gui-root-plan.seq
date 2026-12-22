@@ -1,0 +1,28 @@
+title: GUI wizard applying a root plan through the CLI in a terminal
+participant O "Operator" peer
+participant W "UsageWizard\n(GUI, user)" app
+participant M "WizardModel" app
+participant A "Application\n(GUI process)" app
+participant X "Terminal\nemulator" host
+participant C "yubikey-linux CLI\n(user then root)" app
+participant S "sudo" kernel
+phase : Options page
+O -> W : edit widgets (choices rebuild the form)
+W -> M : set(name, value) ; visible()
+phase : Plan page
+W -> A : plan(usage, model.raw(), ctx)
+A --> W : Plan (requires_root = True)
+W -> O : plan text + diffs, note: runs in a terminal with sudo
+phase : Result page
+W -> W : needs_terminal = requires_root or interactive
+W -> M : cli_args() (secrets and defaults omitted)
+W -> X : run_in_terminal(yubikey-linux usage apply ID -o ...)
+X -> C : sh -c "CMD; read" (window stays open)
+C -> C : rebuild plan, render, root needed
+C -> S : execvp(sudo yubikey-linux-root usage apply ID -o ...)
+S -> O : authentication prompt in the terminal
+S -> C : root process: prompts secrets, confirm, apply, journal
+C --> X : exit status
+O -> X : press Enter to close
+X --> W : return code
+W -> O : success or failure + the command line

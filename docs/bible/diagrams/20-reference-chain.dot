@@ -1,0 +1,22 @@
+digraph chain {
+  rankdir=LR;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  subgraph cluster_client { label="Client workstation"; fontname="DejaVu Sans"; fontsize=10;
+    yk [label="{YubiKey PIV|slot 9A: EC P-256 key\l|X.509 client cert (clientAuth)\l}", style=filled, fillcolor="#f1eafa"];
+    stack [label="{Linux stack|pcscd + libccid\l|p11-kit + opensc-pkcs11 / ykcs11\l|OpenSSL 3 / GnuTLS\l}"];
+    supp [label="{Supplicant|wpa_supplicant\l|NetworkManager (nmcli)\l}"];
+    yk -> stack [label="CCID APDUs"];
+    stack -> supp [label="PKCS#11 C_Sign"];
+  }
+  auth [label="{Authenticator|802.1X switch port / Wi-Fi AP\l|port blocked until Access-Accept\l}", style=filled, fillcolor="#fff4e0"];
+  radius [label="{RADIUS server|FreeRADIUS eap / tls\l|checks chain, EKU, CRL/OCSP\l|policy: VLAN, ACL\l}", style=filled, fillcolor="#e6f4e6"];
+  pki [label="{PKI|Root CA (offline, HSM)\l|Issuing CA (step-ca / EJBCA)\l|CRL distribution point, OCSP responder\l}", style=filled, fillcolor="#eef3fb"];
+  idm [label="{Directory|LDAP / FreeIPA / AD\l|account + group lookup\l}"];
+  supp -> auth [label="EAPOL (EAP-TLS)"];
+  auth -> radius [label="RADIUS Access-Request\nEAP-Message, Message-Authenticator"];
+  radius -> auth [label="Access-Accept + MS-MPPE keys\nTunnel-Private-Group-Id (VLAN)", style=dashed];
+  radius -> pki [label="CRL fetch / OCSP query"];
+  radius -> idm [label="authorize (optional)"];
+  pki -> yk [label="issues cert (CSR from slot 9A)", style=dotted];
+}

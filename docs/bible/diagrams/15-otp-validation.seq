@@ -1,0 +1,13 @@
+title: Yubico OTP validation (YubiCloud or self-hosted VAL + KSM)
+participant U "YubiKey\n(USB keyboard)" host
+participant A "Application\n(pam_yubico, web)" app
+participant V "Validation server\n(VAL)" peer
+participant K "Key storage\nmodule (KSM)" peer
+U -> A : types cccc...44 modhex chars + Enter
+A -> V : GET /wsapi/2.0/verify?id=CLIENT&otp=OTP&nonce=N&h=HMAC
+V -> K : decrypt OTP for public ID
+K --> V : private ID, useCtr, sessionCtr, timestamp
+V -> V : check private ID, CRC, counters > last seen (replay)
+V --> A : status=OK otp nonce h (HMAC-SHA1 signed)
+A -> A : verify h, nonce, otp echo, public ID mapped to user
+note A : REPLAYED_OTP / BAD_OTP mean reject

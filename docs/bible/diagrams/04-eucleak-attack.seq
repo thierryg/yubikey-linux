@@ -1,0 +1,22 @@
+title: EUCLEAK-style EM side-channel attack on a FIDO key
+participant A "Attacker\nlab" host
+participant P "EM probe +\noscilloscope" ctrl
+participant K "Security key\n(Infineon SE)" peer
+participant R "Relying party\n(victim account)" app
+phase : 1. Obtain and open the device
+A -> K : steal / borrow key, remove casing
+A -> P : position near-field probe over the SE die
+phase : 2. Acquisition (PIN or UV-less credential needed)
+A -> K : CTAP2 getAssertion (chosen clientDataHash)
+K -> K : ECDSA sign: k random, compute k^-1 mod n
+P -> A : EM trace of the non-constant-time inversion
+K --> A : signature (r, s)
+note A : repeat for the required number of signatures
+phase : 3. Offline analysis
+A -> A : extract partial nonce information per trace
+A -> A : lattice / Hidden Number Problem solve
+note A : private key d of the credential recovered
+phase : 4. Exploitation
+A -> K : reseal casing, return device
+A -> R : authenticate with cloned credential
+R -> R : signature counter check may reveal the clone

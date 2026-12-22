@@ -1,0 +1,29 @@
+title: usage apply from the CLI with elevation, transaction and journal
+participant O "Operator" peer
+participant C "Cli\n(user)" app
+participant A "Application" app
+participant U "Usage\n(e.g. PamUsage)" app
+participant S "sudo" kernel
+participant R "Cli (root)\nyubikey-linux-root" app
+participant T "Transaction" app
+participant J "Journal\n/var/lib/..." app
+O -> C : yubikey-linux usage apply pam -o mode=key_and_password
+C -> A : context(user) ; plan(pam, options, ctx)
+A -> U : plan(ctx, raw)
+U -> U : parse_options, validate, build_plan
+U -> U : safety guard (enrolled credential?)
+U --> A : Plan (changes, warnings, manual steps)
+A --> C : Plan
+C -> O : render plan + unified diffs
+phase : Root plan, process not root
+C -> S : os.execvp(sudo PREFIX/bin/yubikey-linux-root usage apply pam ...)
+S -> O : password (or PAM key) prompt
+S -> R : exec as root (SUDO_USER = operator)
+R -> A : rebuild context and plan (same options)
+R -> O : render plan again, confirm [y/N]
+O --> R : y
+R -> T : Application.apply(plan)
+T -> T : apply each change (atomic writes, commands)
+T -> J : append(entry with mementos) under flock
+T --> R : transaction id
+R -> O : applied (id), hint: yubikey-linux usage test pam

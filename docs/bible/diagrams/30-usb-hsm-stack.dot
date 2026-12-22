@@ -1,0 +1,21 @@
+digraph usbhsm {
+  rankdir=TB;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10, style=filled, fillcolor="#eef3fb"];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  subgraph cluster_host { label="Linux host (untrusted for key material)"; fontname="DejaVu Sans"; fontsize=10; style=dashed;
+    app [label="{Application|OpenSSL 3 + pkcs11-provider\l|EJBCA / step-ca / OpenDNSSEC\l|ssh-keygen -D, gpgsm\l}"];
+    p11 [label="{PKCS#11 module|yubihsm_pkcs11.so\l|opensc-pkcs11.so / libsc-hsm-pkcs11.so\l|libCryptoki2_64.so (Luna)\l|libcknfast.so (nShield)\l}"];
+    mw [label="{Host middleware|yubihsm-connector (HTTP 127.0.0.1:12345)\l|pcscd + libccid\l|Luna client driver\l|nShield hardserver\l}"];
+    kern [label="{Kernel|usbcore / libusb (usbfs)\l|udev rules, permissions\l}", fillcolor="#fff4e0"];
+  }
+  subgraph cluster_dev { label="USB HSM (trust boundary)"; fontname="DejaVu Sans"; fontsize=10; color="#b5652b";
+    fw [label="{Firmware|session / APDU dispatcher\l|access control (roles, PIN, capabilities)\l|audit log\l}", fillcolor="#fdf0e6"];
+    crypto [label="{Crypto engine|RSA / ECC / AES / HMAC\l|TRNG\l}", fillcolor="#fdf0e6"];
+    nvm [label="{Protected NVM|keys, auth credentials\l|wrap key / DKEK\l}", fillcolor="#f1eafa"];
+  }
+  app -> p11 [label="C_Sign, C_GenerateKeyPair"];
+  p11 -> mw [label="native protocol / APDU"];
+  mw -> kern [label="ioctl / bulk / CCID"];
+  kern -> fw [label="USB"];
+  fw -> crypto; fw -> nvm; crypto -> nvm [style=dashed, label="key use only"];
+}

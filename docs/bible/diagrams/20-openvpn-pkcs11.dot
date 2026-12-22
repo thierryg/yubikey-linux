@@ -1,0 +1,19 @@
+digraph ovpn {
+  rankdir=TB;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  ovpn [label="{openvpn 2.6 client|--pkcs11-providers / --pkcs11-id\l|or --providers + key pkcs11: URI (OpenSSL 3)\l}"];
+  helper [label="{pkcs11-helper|session + PIN cache\l|serialized object id\l}"];
+  prov [label="{OpenSSL 3 provider|pkcs11-provider\l}"];
+  mod [label="{PKCS#11 module|opensc-pkcs11.so / libykcs11.so\l}"];
+  pcsc [label="{pcscd|libccid\l}"];
+  tok [label="{Token|PIV slot 9A key + cert\l}", style=filled, fillcolor="#f1eafa"];
+  ssl [label="{OpenSSL TLS|control channel\l}"];
+  ovpn -> helper [label="classic path"];
+  ovpn -> prov [label="provider path"];
+  helper -> ssl [label="RSA/EC method hooks"];
+  prov -> ssl;
+  helper -> mod;
+  prov -> mod;
+  mod -> pcsc -> tok;
+}

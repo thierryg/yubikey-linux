@@ -1,0 +1,22 @@
+title: git commit -S with gpg.format=ssh and an ed25519-sk key
+participant G "git commit" app
+participant Y "ssh-keygen -Y sign\n(gpg.ssh.program)" app
+participant A "ssh-agent\n(optional)" host
+participant K "Security key" peer
+participant F "Forge\n(GitHub / GitLab)" peer
+phase : Signing
+G -> G : build commit object (tree, parents, author, committer, message)
+G -> Y : stdin = commit payload, -f user.signingKey, -n git
+Y -> Y : blob = SSHSIG preamble || namespace git || SHA512(payload)
+Y -> A : sign request (if key loaded in agent)
+A -> K : CTAP GetAssertion over SHA256(blob)
+K -> K : touch (and PIN if verify-required)
+K --> A : signature, flags, counter
+A --> Y : SSH signature
+Y --> G : -----BEGIN SSH SIGNATURE----- armored block
+G -> G : store as gpgsig header, write object
+phase : Verification
+G -> F : git push
+F -> F : match signing key to the committer's verified account
+F --> G : Verified badge (web UI)
+note G : local check: git log --show-signature uses gpg.ssh.allowedSignersFile

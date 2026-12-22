@@ -1,0 +1,14 @@
+# Book order for md2pdf.py (architecture document).
+01-overview.md
+02-design-patterns.md
+03-core.md
+04-system.md
+05-devices.md
+06-usages.md
+07-audit.md
+08-frontends.md
+09-api.md
+10-i18n.md
+11-installation.md
+12-security.md
+13-extending-and-testing.md

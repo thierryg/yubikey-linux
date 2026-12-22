@@ -1,0 +1,27 @@
+title: 802.1X EAP-TLS with a client key on a PIV token
+participant C "PIV token\n(slot 9A)" peer
+participant S "Supplicant\nwpa_supplicant" host
+participant A "Authenticator\nswitch / AP" ctrl
+participant R "RADIUS\nFreeRADIUS" app
+phase : EAPOL start and identity
+S -> A : EAPOL-Start
+A --> S : EAP-Request/Identity
+S -> A : EAP-Response/Identity (anonymous@corp or user)
+A -> R : Access-Request (EAP-Message, NAS-Port, Called-Station-Id)
+phase : TLS handshake inside EAP
+R --> A : Access-Challenge (EAP-Request/TLS Start)
+A --> S : EAP-Request/TLS Start
+S -> R : EAP-TLS ClientHello (via authenticator)
+R --> S : ServerHello, server Certificate, CertificateRequest, ServerHelloDone
+S -> S : verify server cert vs ca_cert + domain_match
+S -> C : C_Sign over handshake transcript (PIN entered)
+C --> S : signature
+S -> R : client Certificate, ClientKeyExchange, CertificateVerify, Finished
+R -> R : verify chain, EKU clientAuth, CRL/OCSP, policy
+R --> S : ChangeCipherSpec, Finished
+phase : Result
+S -> R : EAP-Response/TLS (empty ack)
+R -> A : Access-Accept (MS-MPPE-Recv/Send-Key, VLAN)
+A --> S : EAP-Success
+A -> S : Wi-Fi only: 4-way handshake using PMK from MPPE keys
+note A : port moves to authorized state

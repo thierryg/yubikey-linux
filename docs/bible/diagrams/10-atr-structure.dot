@@ -1,0 +1,16 @@
+digraph atr {
+  rankdir=LR;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  atr [label="<ts>TS\n3B|<t0>T0\nY1 | K|<i1>TA1 TB1 TC1 TD1\ninterface group 1|<i2>TA2 .. TD2\ngroup 2|<i3>TA3 TB3 ..\ngroup 3 (T=1: IFSC, BWI/CWI)|<hb>T1 .. TK\nhistorical bytes|<tck>TCK\nXOR check"];
+  ts [shape=note, label="3B = direct\l3F = inverse convention\l"];
+  t0 [shape=note, label="high nibble Y1: presence of TA1..TD1\llow nibble K: number of historical bytes\l"];
+  td [shape=note, label="TDi: high nibble = next group presence\llow nibble = protocol T (0, 1, 15)\l"];
+  hb [shape=note, label="compact-TLV (category 80):\l 73 = card capabilities\l 5x = issuer data\l"];
+  tck [shape=note, label="present when any T != 0 offered\lXOR(T0..TCK) = 00\l"];
+  ts -> atr:ts [style=dashed, arrowhead=none];
+  t0 -> atr:t0 [style=dashed, arrowhead=none];
+  td -> atr:i1 [style=dashed, arrowhead=none];
+  hb -> atr:hb [style=dashed, arrowhead=none];
+  tck -> atr:tck [style=dashed, arrowhead=none];
+}

@@ -1,0 +1,24 @@
+digraph audit {
+  rankdir=TB;
+  graph [fontname="DejaVu Sans", fontsize=10, nodesep=0.3, ranksep=0.5];
+  node [shape=record, fontname="DejaVu Sans", fontsize=10, style=filled, fillcolor="#eef3fb", color="#4a6fa5"];
+  edge [fontname="DejaVu Sans", fontsize=9];
+
+  Check [label="{\<\<abstract\>\>\nCheck|+id, title, domain\l+severity, remediation\l+usage : usage id or None\l|+evaluate(env) : (Status, evidence)   (hook)\l+run(env) : Finding   (template)\l}"];
+  Gen [label="{generic checks|SysctlCheck(key, accepted, minimum)\lServiceCheck(id, units, binary)\lPamKeyCheck(id, services)\lSshdOptionCheck(id, key, good, default)\l}"];
+  Spec [label="{specific checks|KeyPresentCheck, FidoPinCheck\lFirmwareAdvisoryCheck, BackupKeyCheck\lUdevAccessCheck, OtpExposureCheck\lNullokCheck, FaillockCheck, Sudo*Check\lSecureBootCheck, TpmCheck, MacCheck...\l}"];
+  Gen -> Check [arrowhead=onormal]; Spec -> Check [arrowhead=onormal];
+  Env [label="{AuditEnv|+runner (probe runner)\l+read (wrapped: safe_read)\l+exists, devices\l+user_home, user_name, family\l+unreadable : list\l|+sysctl(key)\l+cmd(*argv) : stdout or None\l+cmd_status(*argv) : rc or None\l}", fillcolor="#fff4e0", color="#b5852b"];
+  Aud [label="{Auditor|+checks\l|+run(env, domains) : AuditReport\l}", fillcolor="#e6f4e6", color="#4a8a4a"];
+  Rep [label="{AuditReport|+findings\l|+score : int or None\l+grade : A..F or -\l+domains() : List[DomainScore]\l+failed() : sorted findings\l+to_dict()\l}", fillcolor="#e6f4e6", color="#4a8a4a"];
+  Fin [label="{Finding|+check_id, title, domain\l+severity : Severity\l+status : Status\l+evidence, remediation, usage\l}", fillcolor="#e6f4e6", color="#4a8a4a"];
+  Dom [label="{DomainScore|+domain, score\l+passed, warned, failed\l}", fillcolor="#e6f4e6", color="#4a8a4a"];
+  Enum [label="{Status: pass, warn, fail, n/a, error\l|Severity: low 1, medium 2,\lhigh 4, critical 8\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+  Aud -> Check [arrowtail=diamond, dir=back, label="54 (default_checks)"];
+  Aud -> Rep [style=dashed, label="builds"];
+  Rep -> Fin [arrowtail=diamond, dir=back, label="*"];
+  Rep -> Dom [style=dashed, label="computes"];
+  Check -> Env [style=dashed, label="reads"];
+  Check -> Fin [style=dashed, label="produces"];
+  Fin -> Enum [style=dotted];
+}

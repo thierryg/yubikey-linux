@@ -1,0 +1,21 @@
+digraph yk5 {
+  rankdir=LR;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10, style=filled, fillcolor="#eef3fb"];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  host [label="{Linux host|libfido2, pam-u2f, ssh\l|pcscd: ykman, gpg, OpenSC\l|HID keyboard input\l}"];
+  nfc [label="{NFC (ISO 14443)|phone / reader\l}"];
+  subgraph cluster_yk { label="YubiKey 5 (single secure MCU, firmware not updatable)"; fontname="DejaVu Sans"; fontsize=10; color="#b5652b";
+    fido_if [label="FIDO HID interface", fillcolor="#fdf0e6"];
+    ccid_if [label="CCID interface", fillcolor="#fdf0e6"];
+    otp_if [label="OTP HID (keyboard)", fillcolor="#fdf0e6"];
+    fido2 [label="{FIDO2 / U2F|100 discoverable creds\l|FIDO2 PIN\l}", fillcolor="#f1eafa"];
+    piv [label="{PIV|9a 9c 9d 9e + 20 retired\l|PIN / PUK / mgmt key\l}", fillcolor="#f1eafa"];
+    pgp [label="{OpenPGP 3.4|SIG DEC AUT + ATT\l|PIN / Admin PIN\l}", fillcolor="#f1eafa"];
+    oath [label="{OATH|64 TOTP/HOTP\l|optional password\l}", fillcolor="#f1eafa"];
+    hsmauth [label="{YubiHSM Auth|session credentials\l}", fillcolor="#f1eafa"];
+    otp [label="{OTP|2 slots: Yubico OTP,\lchal-resp, static, HOTP\l}", fillcolor="#f1eafa"];
+  }
+  host -> fido_if; host -> ccid_if; host -> otp_if;
+  nfc -> fido2 [style=dashed]; nfc -> ccid_if [style=dashed]; nfc -> otp [style=dashed, label="NDEF"];
+  fido_if -> fido2; ccid_if -> piv; ccid_if -> pgp; ccid_if -> oath; ccid_if -> hsmauth; otp_if -> otp;
+}

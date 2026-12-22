@@ -1,0 +1,41 @@
+digraph certs {
+  rankdir=LR;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10, style=filled, fillcolor="#eef3fb", color="#4a6fa5"];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  subgraph cluster_us { label="United States / Canada"; fontname="DejaVu Sans"; color="#4a6fa5";
+    fips [label="{FIPS 140-3 (CMVP)|ISO/IEC 19790 + 24759\lLevels 1-4\l}"];
+    cavp [label="{CAVP / ESV|algorithms, entropy\l}"];
+    cnsa [label="{CNSA 2.0|NSS algorithms\l}"];
+    cavp -> fips [label="prerequisite"];
+  }
+  subgraph cluster_intl { label="International"; fontname="DejaVu Sans"; color="#4a8a4a";
+    cc [label="{Common Criteria|ISO/IEC 15408 + 18045\lEAL1-7, AVA_VAN\l}", fillcolor="#e6f4e6"];
+    pp84 [label="{PP-0084|Security IC\l}", fillcolor="#e6f4e6"];
+    pp221 [label="{EN 419 221-5|HSM for trust services\l}", fillcolor="#e6f4e6"];
+    pp241 [label="{EN 419 241-2|SAM / server signing\l}", fillcolor="#e6f4e6"];
+    pp211 [label="{EN 419 211|local QSCD\l}", fillcolor="#e6f4e6"];
+    pptpm [label="{TCG TPM PP}", fillcolor="#e6f4e6"];
+    pp84 -> cc; pp221 -> cc; pp241 -> cc; pp211 -> cc; pptpm -> cc;
+    pci [label="{PCI PTS HSM|payment HSMs\l}", fillcolor="#e6f4e6"];
+    fido [label="{FIDO certification|functional + L1..L3+\l}", fillcolor="#e6f4e6"];
+  }
+  subgraph cluster_eu { label="European Union / France"; fontname="DejaVu Sans"; color="#b5652b";
+    eucc [label="{EUCC|Reg. (EU) 2024/482\lsubstantial / high\l}", fillcolor="#fdf0e6"];
+    eidas [label="{eIDAS / eIDAS 2.0|QSCD, EUDI Wallet\l}", fillcolor="#fdf0e6"];
+    cra [label="{Cyber Resilience Act|Reg. (EU) 2024/2847\l}", fillcolor="#fdf0e6"];
+    nis2 [label="{NIS2|Dir. (EU) 2022/2555\l}", fillcolor="#fdf0e6"];
+    anssi [label="{ANSSI|CSPN, CC, qualification\lQE / QS / QR\l}", fillcolor="#fdf0e6"];
+  }
+  cc -> eucc [label="basis"];
+  cc -> anssi [label="QS / QR based on"];
+  pp221 -> eidas [label="remote QSCD / QTSP HSM"];
+  pp211 -> eidas [label="local QSCD"];
+  eucc -> cra [label="critical products\l(HSM, smart cards)\l"];
+  nis2 -> fido [label="MFA expectation", style=dashed];
+  nis2 -> fips [label="crypto policy", style=dashed];
+  hsm [label="Network HSM", shape=box, fillcolor="#f1eafa", color="#7a5aa5"];
+  key [label="Security key", shape=box, fillcolor="#f1eafa", color="#7a5aa5"];
+  edge [style=dotted, arrowhead=open];
+  hsm -> fips; hsm -> pp221; hsm -> pci; hsm -> anssi;
+  key -> fido; key -> fips; key -> pp84;
+}

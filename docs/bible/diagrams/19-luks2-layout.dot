@@ -1,0 +1,17 @@
+digraph luks2 {
+  rankdir=LR;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  hdr1 [label="{Binary header #1|magic LUKS\\xBA\\xBE\l|version = 2\l|hdr_size, seqid, label\l|checksum (sha256)\l}"];
+  json1 [label="{JSON area #1|keyslots \{0..31\}\l|tokens \{0..31\}\l|segments\l|digests\l|config\l}"];
+  hdr2 [label="{Binary header #2 (copy)|same seqid\l}"];
+  json2 [label="{JSON area #2 (copy)}"];
+  ks [label="{Keyslots area|AF-split, encrypted volume key\l|one blob per keyslot\l}"];
+  data [label="{Data segment|dm-crypt payload\l|aes-xts-plain64, 512 or 4096 B sectors\l}"];
+  hdr1 -> json1 -> hdr2 -> json2 -> ks -> data [label="on-disk order"];
+  tok [label="{Token (JSON object)|type: systemd-fido2\l|keyslots: [\"1\"]\l|fido2-credential, fido2-salt\l|fido2-rp, fido2-clientPin-required\l}", style=filled, fillcolor="#f1eafa"];
+  ksj [label="{Keyslot (JSON object)|type: luks2\l|kdf: argon2id (time, memory, cpus, salt)\l|af: luks1 stripes 4000\l|area: offset, size, encryption\l}", style=filled, fillcolor="#eef3fb"];
+  json1 -> tok [style=dashed, label="contains"];
+  json1 -> ksj [style=dashed, label="contains"];
+  tok -> ksj [label="references"];
+}

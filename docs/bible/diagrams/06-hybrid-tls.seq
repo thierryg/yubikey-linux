@@ -1,0 +1,18 @@
+title: TLS 1.3 handshake with the hybrid group X25519MLKEM768 (0x11EC)
+participant C "TLS client\n(OpenSSL 3.5+)" host
+participant S "TLS server" peer
+participant H "Server HSM\n(signing key)" ctrl
+phase : Key share
+C -> C : generate ML-KEM-768 (ek, dk) and X25519 (a, aG)
+C -> S : ClientHello, key_share = ek (1184 B) || aG (32 B)
+S -> S : ML-KEM.Encaps(ek) -> (K_pq, ct)
+S -> S : X25519: K_ec = b * aG
+S --> C : ServerHello, key_share = ct (1088 B) || bG (32 B)
+C -> C : K_pq = ML-KEM.Decaps(dk, ct), K_ec = a * bG
+note C : shared secret = K_pq || K_ec -> HKDF key schedule
+phase : Authentication
+S -> H : sign transcript hash (ECDSA, RSA-PSS or ML-DSA)
+H --> S : CertificateVerify signature
+S --> C : EncryptedExtensions, Certificate, CertificateVerify, Finished
+C -> C : verify chain and signature
+C -> S : Finished

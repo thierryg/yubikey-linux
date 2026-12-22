@@ -1,0 +1,28 @@
+title: POST /v1/usages/git-signing/apply through the local API
+participant C "Client\n(curl)" peer
+participant H "Handler\n(thread)" app
+participant R "Router" app
+participant P "apply handler\n(+ guard)" app
+participant A "Application" app
+participant T "Transaction\n+ Journal" app
+C -> H : POST /v1/usages/git-signing/apply, Bearer TOKEN, JSON body
+phase : Transport checks (before routing)
+H -> H : Origin header present? -> 403
+H -> H : Host not 127.0.0.1, localhost, ::1? -> 403
+H -> H : token compare_digest fails? -> 401 + WWW-Authenticate
+H -> H : Content-Length invalid -> 400 ; > 64 KiB -> 413 ; bad JSON -> 400
+H -> R : dispatch(Request)
+R -> R : match path regex and method (404, 405 + Allow)
+R -> P : handler(req) with params id
+P -> P : body_options: {"options": {...}}, lists joined with commas
+P -> A : plan(id, options)
+A --> P : Plan
+P -> P : requires_root -> 403 ; interactive change -> 409
+P -> A : apply(plan)
+A -> T : execute, append journal entry
+T --> A : transaction id
+A --> P : transaction id
+P --> R : 200 {transaction, plan}
+R --> H : Response
+H --> C : JSON, Cache-Control no-store, nosniff
+note P : YklError: exit 2 or 10 -> 422, others -> 500 {error, hint}

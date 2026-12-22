@@ -1,0 +1,8 @@
+digraph otp {
+  rankdir=TB;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  out [label="{Typed OTP (44 modhex characters)|{public ID\n12 chars (6 bytes)|encrypted token\n32 chars (16 bytes)}}"];
+  pt [label="{Plaintext token, 16 bytes, AES-128-ECB|{private ID\n6 B|useCtr\n2 B LE|timestamp\n3 B LE (8 Hz)|sessionCtr\n1 B|random\n2 B|CRC-16\n2 B}}"];
+  out -> pt [label="modhex decode, AES-128 decrypt\nwith per-key secret (KSM)"];
+}

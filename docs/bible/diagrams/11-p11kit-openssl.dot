@@ -1,0 +1,27 @@
+digraph p11kit {
+  rankdir=LR;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  subgraph cluster_app { label="Applications"; fontname="DejaVu Sans"; fontsize=10; style=dashed;
+    ossl [label="{openssl CLI / libssl app|OSSL_STORE_open(pkcs11:...)\l}"];
+    gnutls [label="{GnuTLS app|p11tool, gnutls-cli\l}"];
+    ssh [label="{ssh / ssh-agent|PKCS11Provider\l}"];
+  }
+  subgraph cluster_ossl { label="OpenSSL 3 library context"; fontname="DejaVu Sans"; fontsize=10; style=dashed;
+    def [label="{default provider|hash, X.509, verify\l}"];
+    pprov [label="{pkcs11-provider|keymgmt, signature,\lasym cipher, store\l}"];
+    tprov [label="{tpm2-openssl|handle:, TSS2 PEM\l}"];
+  }
+  proxy [label="{p11-kit-proxy.so|aggregates registered modules\l}"];
+  reg [label="{*.module files|/usr/share/p11-kit/modules\l/etc/pkcs11/modules\l~/.config/pkcs11/modules\l}"];
+  opensc [label="{opensc-pkcs11.so}"];
+  ykcs [label="{libykcs11.so}"];
+  soft [label="{libsofthsm2.so}"];
+  tpmp [label="{libtpm2_pkcs11.so}"];
+  hsm [label="{vendor HSM module}"];
+  ossl -> def; ossl -> pprov; ossl -> tprov;
+  pprov -> proxy [label="pkcs11-module-path"];
+  gnutls -> proxy; ssh -> ykcs [label="direct path"];
+  reg -> proxy [style=dotted, label="read at C_Initialize"];
+  proxy -> opensc; proxy -> ykcs; proxy -> soft; proxy -> tpmp; proxy -> hsm;
+}

@@ -1,0 +1,24 @@
+title: FIPS 140-3 module validation workflow
+participant V "Vendor" app
+participant L "Accredited\nCST laboratory" host
+participant A "CAVP / ESV\n(ACVP server)" kernel
+participant C "CMVP\n(NIST + CCCS)" ctrl
+participant U "Customer /\nauditor" peer
+phase : Algorithm and entropy testing
+V -> L : engage lab, freeze module version and boundary
+L -> A : ACVP test vectors for each algorithm
+A --> L : algorithm certificates (A-numbers)
+L -> A : entropy source data, SP 800-90B assessment
+A --> L : ESV certificate (E-number)
+phase : Module testing
+V -> L : security policy (SP 800-140B), design docs, source review
+L -> L : test against ISO/IEC 24759 and SP 800-140A-F
+L -> C : submit test report
+note C : module listed on MIP: review pending, in review, coordination
+C -> L : comments and questions
+L --> C : resolved comments
+phase : Validation
+C --> V : certificate published (active, 5 years)
+U -> C : search validated modules list
+U -> U : match hardware, firmware, approved mode to deployment
+note C : after 5 years or sunset: historical list

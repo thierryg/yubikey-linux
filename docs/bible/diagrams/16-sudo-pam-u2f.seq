@@ -1,0 +1,31 @@
+title: sudo authenticated by pam_u2f (policy: key + password)
+participant U "User\nterminal" host
+participant S "sudo\n(setuid root)" app
+participant P "libpam\n/etc/pam.d/sudo" app
+participant M "pam_u2f.so" app
+participant L "libfido2\n/dev/hidrawN" kernel
+participant K "Security key\n(FIDO2)" peer
+phase : PAM transaction setup
+U -> S : sudo systemctl restart nginx
+S -> P : pam_start("sudo", user)
+S -> P : pam_authenticate()
+phase : auth stack, line 1 (pam_unix, required)
+P -> U : conversation: [sudo] password for alice
+U --> P : password
+P -> P : pam_unix verifies /etc/shadow hash
+phase : auth stack, line 2 (pam_u2f, required)
+P -> M : pam_sm_authenticate()
+M -> M : read authfile, origin pam://host
+M -> L : fido_dev_open + GetAssertion(rpId=origin, allowList)
+L -> K : CTAPHID_CBOR authenticatorGetAssertion (0x02)
+M -> U : cue: Please touch the device.
+K -> K : wait for user presence (touch)
+K --> L : authData + signature
+L --> M : assertion
+M -> M : verify signature with stored public key
+M --> P : PAM_SUCCESS
+phase : account and session stacks
+P --> S : PAM_SUCCESS
+S -> P : pam_acct_mgmt(), pam_open_session()
+S -> S : sudoers policy check, exec command as root
+note K : private key never leaves the authenticator

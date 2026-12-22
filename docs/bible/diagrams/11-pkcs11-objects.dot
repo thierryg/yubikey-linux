@@ -1,0 +1,25 @@
+digraph p11 {
+  rankdir=TB;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  module [label="{Module|+C_GetFunctionList()\l+C_GetInterface() (v3)\l+C_Initialize() / C_Finalize()\l}"];
+  slot [label="{Slot|+slotID : CK_SLOT_ID\l+flags : TOKEN_PRESENT, REMOVABLE\l}"];
+  token [label="{Token|+label, serial, model\l+flags : LOGIN_REQUIRED, RNG\l+SO PIN, user PIN\l|+C_InitToken() / C_InitPIN()\l}"];
+  mech [label="{Mechanism|+type : CKM_*\l+ulMinKeySize, ulMaxKeySize\l+flags : SIGN, DECRYPT, HW\l}"];
+  session [label="{Session|+state : RO/RW, public/user/SO\l|+C_Login() / C_Logout()\l+C_FindObjects*()\l+C_Sign*() / C_Decrypt*()\l}"];
+  object [label="{Object|+CKA_CLASS\l+CKA_TOKEN, CKA_PRIVATE\l+CKA_LABEL, CKA_ID\l}"];
+  cert [label="{Certificate|+CKA_VALUE (DER)\l+CKA_SUBJECT, CKA_ISSUER\l}"];
+  pub [label="{PublicKey|+CKA_MODULUS / CKA_EC_POINT\l+CKA_VERIFY\l}"];
+  priv [label="{PrivateKey|+CKA_SENSITIVE, CKA_EXTRACTABLE\l+CKA_NEVER_EXTRACTABLE, CKA_LOCAL\l+CKA_ALWAYS_AUTHENTICATE\l+CKA_SIGN, CKA_DECRYPT\l}"];
+  sec [label="{SecretKey|+CKA_VALUE_LEN\l+CKA_ENCRYPT, CKA_WRAP\l}"];
+  data [label="{Data|+CKA_APPLICATION\l+CKA_VALUE\l}"];
+  module -> slot [label="1..*", arrowhead=diamond];
+  slot -> token [label="0..1"];
+  token -> mech [label="supports *"];
+  token -> session [label="opened on *"];
+  token -> object [label="stores *", arrowhead=diamond];
+  edge [arrowhead=empty];
+  cert -> object; pub -> object; priv -> object; sec -> object; data -> object;
+  priv -> pub [label="same CKA_ID", style=dashed, arrowhead=none];
+  cert -> pub [label="same CKA_ID", style=dashed, arrowhead=none];
+}

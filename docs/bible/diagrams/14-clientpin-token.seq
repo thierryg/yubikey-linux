@@ -1,0 +1,11 @@
+title: CTAP2 clientPIN: obtaining a pinUvAuthToken (protocol 2)
+participant B "Platform" app
+participant K "Authenticator" host
+B -> K : 0x06 {1 protocol 2, 2 getKeyAgreement 0x02}
+K --> B : {1 COSE_Key P-256 aG}
+B -> B : generate bG, Z = ECDH(b, aG), HKDF -> HMAC key + AES key
+B -> K : 0x06 {2 0x09, 3 bG, 6 pinHashEnc = AES-CBC(LEFT(SHA-256(PIN),16)), 9 permissions, 10 rpId}
+K -> K : compare stored PIN hash, decrement retries on failure
+K --> B : {2 pinUvAuthToken encrypted with shared secret}
+B -> B : pinUvAuthParam = HMAC-SHA-256(token, clientDataHash)
+note K : 8 retries total, power-cycle after 3 consecutive failures

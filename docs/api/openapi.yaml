@@ -1,0 +1,259 @@
+openapi: 3.0.3
+info:
+  title: yubikey-linux local API
+  version: 1.0.0
+  description: |
+    JSON API of the yubikey-linux configurator, served on the loopback
+    interface only (`yubikey-linux api serve`, default port 8765, or the
+    `yubikey-linux-api.service` systemd user unit).
+
+    Security model:
+    * binds to 127.0.0.1 / ::1 only; the `Host` header must be a loopback name;
+    * every route except `GET /v1/version` requires `Authorization: Bearer <token>`;
+      the token is `~/.config/yubikey-linux/api-token` (mode 0600, created on first
+      use, printed by `yubikey-linux api token`);
+    * requests carrying an `Origin` header are refused (no browser access, no DNS rebinding);
+    * bodies are limited to 64 KiB;
+    * the server runs with the user's privileges: plans that need root (403) or a
+      terminal for PIN/touch prompts (409) must be applied with the CLI or GUI.
+  license:
+    name: MIT
+servers:
+  - url: http://127.0.0.1:8765
+security:
+  - bearer: []
+paths:
+  /v1/version:
+    get:
+      summary: Application name and version (no authentication)
+      security: []
+      responses:
+        "200":
+          description: Version
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  name: {type: string, example: yubikey-linux}
+                  version: {type: string, example: 1.0.0}
+  /v1/health:
+    get:
+      summary: Start-up self check (distribution, desktop, dependencies, udev, services, issues)
+      responses:
+        "200": {description: Health report, content: {application/json: {schema: {$ref: "#/components/schemas/Health"}}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+  /v1/devices:
+    get:
+      summary: Detected devices (lsusb-like, identified, probed)
+      parameters:
+        - {name: probe, in: query, schema: {type: string, enum: ["0", "1"], default: "1"}, description: "0 skips tool probes (fast)"}
+        - {name: all, in: query, schema: {type: string, enum: ["0", "1"], default: "0"}, description: "1 lists every USB device"}
+      responses:
+        "200": {description: Devices, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Device"}}}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+  /v1/devices/{id}:
+    get:
+      summary: One device (id, serial or unique prefix)
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}, example: "usb:1050:0407:1-3"}
+      responses:
+        "200": {description: Device, content: {application/json: {schema: {$ref: "#/components/schemas/Device"}}}}
+        "404": {$ref: "#/components/responses/Error"}
+  /v1/audit:
+    get:
+      summary: Security posture dashboard (read-only checks, score and grade)
+      parameters:
+        - name: domain
+          in: query
+          style: form
+          explode: true
+          schema: {type: array, items: {type: string, enum: [keys, authentication, remote, platform, kernel, control, maintenance]}}
+      responses:
+        "200": {description: Audit report, content: {application/json: {schema: {$ref: "#/components/schemas/AuditReport"}}}}
+  /v1/usages:
+    get:
+      summary: Configurable usages with their state
+      responses:
+        "200": {description: Usages, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Usage"}}}}}
+  /v1/usages/{id}:
+    get:
+      summary: One usage (options and state)
+      parameters: [{$ref: "#/components/parameters/UsageId"}]
+      responses:
+        "200": {description: Usage, content: {application/json: {schema: {$ref: "#/components/schemas/Usage"}}}}
+        "422": {$ref: "#/components/responses/Error"}
+  /v1/usages/{id}/plan:
+    post:
+      summary: Compute the change plan (nothing is modified)
+      parameters: [{$ref: "#/components/parameters/UsageId"}]
+      requestBody: {$ref: "#/components/requestBodies/Options"}
+      responses:
+        "200": {description: Plan, content: {application/json: {schema: {$ref: "#/components/schemas/Plan"}}}}
+        "400": {$ref: "#/components/responses/Error"}
+        "422": {description: Invalid options or refused by a safety guard, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+  /v1/usages/{id}/apply:
+    post:
+      summary: Apply a plan that needs neither root nor a terminal
+      parameters: [{$ref: "#/components/parameters/UsageId"}]
+      requestBody: {$ref: "#/components/requestBodies/Options"}
+      responses:
+        "200":
+          description: Applied
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  transaction: {type: string}
+                  plan: {$ref: "#/components/schemas/Plan"}
+        "403": {description: The plan needs root, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+        "409": {description: The plan needs a terminal (PIN/touch prompts), content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+        "422": {$ref: "#/components/responses/Error"}
+        "500": {description: Apply failed; the transaction was rolled back, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+  /v1/usages/{id}/test:
+    post:
+      summary: Run the usage's verification tests
+      parameters: [{$ref: "#/components/parameters/UsageId"}]
+      requestBody: {$ref: "#/components/requestBodies/Options"}
+      responses:
+        "200":
+          description: Results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    name: {type: string}
+                    ok: {type: boolean}
+                    skipped: {type: boolean}
+                    detail: {type: string}
+  /v1/journal:
+    get:
+      summary: Applied change sets (the user's journal, or the system one when the server runs as root)
+      responses:
+        "200": {description: Journal entries, content: {application/json: {schema: {type: array, items: {type: object}}}}}
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer, description: "Token from ~/.config/yubikey-linux/api-token"}
+  parameters:
+    UsageId:
+      name: id
+      in: path
+      required: true
+      schema: {type: string}
+      example: git-signing
+  requestBodies:
+    Options:
+      required: false
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              options:
+                type: object
+                additionalProperties: {oneOf: [{type: string}, {type: boolean}, {type: integer}, {type: array, items: {type: string}}]}
+          example: {options: {mode: key_and_password, fallback: true, services: [sudo]}}
+  responses:
+    Unauthorized:
+      description: Missing or invalid token
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
+    Error:
+      description: Error
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: {type: string}
+        hint: {type: string}
+    Capability:
+      type: object
+      properties:
+        name: {type: string, example: fido2}
+        state: {type: string, enum: [available, unavailable, unsupported, requires_firmware, unknown]}
+        source: {type: string}
+        detail: {type: string}
+    Device:
+      type: object
+      properties:
+        id: {type: string}
+        vendor: {type: string}
+        model: {type: string}
+        category: {type: string, enum: [security_key, cryptographic_token, hsm, trusted_platform, smartcard_reader, authentication_device, secret_manager, unknown]}
+        firmware: {type: string}
+        serial: {type: string}
+        confidence: {type: string, description: "how the device was identified (vidpid, product, vendor, class, sysfs)"}
+        capabilities: {type: array, items: {$ref: "#/components/schemas/Capability"}}
+        usb: {type: object}
+        reports: {type: array, items: {type: object}, description: "per-provider probe results (properties, objects, errors, advisories)"}
+    Health:
+      type: object
+      properties:
+        ok: {type: boolean}
+        distro: {type: object}
+        desktop: {type: object}
+        dependencies: {type: array, items: {type: object}}
+        udev: {type: object}
+        services: {type: array, items: {type: object}}
+        issues: {type: array, items: {type: string}}
+    Finding:
+      type: object
+      properties:
+        id: {type: string, example: ssh.password_auth}
+        domain: {type: string}
+        title: {type: string}
+        status: {type: string, enum: [pass, warn, fail, n/a, error]}
+        severity: {type: string, enum: [low, medium, high, critical]}
+        evidence: {type: string}
+        remediation: {type: string}
+        usage: {type: string, nullable: true, description: "usage that fixes the finding"}
+    AuditReport:
+      type: object
+      properties:
+        score: {type: integer, nullable: true, minimum: 0, maximum: 100}
+        grade: {type: string, enum: [A, B, C, D, F, "-"]}
+        domains: {type: array, items: {type: object}}
+        findings: {type: array, items: {$ref: "#/components/schemas/Finding"}}
+    OptionSpec:
+      type: object
+      properties:
+        name: {type: string}
+        kind: {type: string, enum: [str, bool, int, choice, multichoice, path, secret]}
+        label: {type: string}
+        help: {type: string}
+        default: {}
+        choices: {type: array, items: {type: string}}
+        required: {type: boolean}
+        advanced: {type: boolean}
+    Usage:
+      type: object
+      properties:
+        id: {type: string}
+        title: {type: string, description: "translated title (title_key: catalog key)"}
+        description: {type: string}
+        title_key: {type: string}
+        description_key: {type: string}
+        group: {type: string}
+        required_dependencies: {type: array, items: {type: string}}
+        required_capabilities: {type: array, items: {type: string}}
+        options: {type: array, items: {$ref: "#/components/schemas/OptionSpec"}}
+        status:
+          type: object
+          properties:
+            state: {type: string, enum: [configured, ready, missing_dependency, no_device, unsupported]}
+            missing: {type: array, items: {type: string}}
+            details: {type: array, items: {type: string}}
+    Plan:
+      type: object
+      description: Secret options (PINs, passwords, seeds) are never included.
+      properties:
+        usage_id: {type: string}
+        summary: {type: string}
+        requires_root: {type: boolean}
+        changes: {type: array, items: {type: object}}
+        manual_steps: {type: array, items: {type: string}}
+        warnings: {type: array, items: {type: string}}

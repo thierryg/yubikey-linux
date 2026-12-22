@@ -1,0 +1,26 @@
+digraph pcsc {
+  rankdir=TB;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  subgraph cluster_apps { label="User-space applications"; fontname="DejaVu Sans"; fontsize=10; style=dashed;
+    opensc [label="{opensc-pkcs11.so / ykcs11|PKCS#11 module\l}"];
+    ykman [label="{ykman / yubico-piv-tool|management CLIs\l}"];
+    gpg [label="{gpg / gpg-agent|OpenPGP front end\l}"];
+    tools [label="{pcsc_scan / opensc-tool / gp.jar|diagnostics\l}"];
+  }
+  scd [label="{scdaemon|+ccid-driver.c (internal)\l+PC/SC back end\l}"];
+  lib [label="{libpcsclite.so.1|SCardConnect / SCardTransmit\l}"];
+  pcscd [label="{pcscd|resource manager\lsharing, transactions, hot-plug\l/run/pcscd/pcscd.comm\l}"];
+  polkit [label="{polkitd|access_pcsc / access_card\l}"];
+  ccid [label="{libccid (ifd-ccid.bundle)|Info.plist VID:PID\lT=0/T=1, XfrBlock\l}"];
+  libusb [label="{libusb-1.0|claims CCID interface\l}"];
+  kernel [label="{Linux kernel|usbcore + usbfs /dev/bus/usb\l}"];
+  dev [label="{Security key|USB interface class 0x0B (CCID)\lapplets: PIV, OpenPGP, OATH\l}"];
+  opensc -> lib; ykman -> lib; tools -> lib; gpg -> scd [label="Assuan"];
+  scd -> lib [label="disable-ccid\lpcsc-shared"];
+  scd -> libusb [label="default: direct CCID\l(LIBUSB_ERROR_BUSY if pcscd holds it)", style=dashed, color="#b5652b", fontcolor="#b5652b"];
+  lib -> pcscd [label="UNIX socket"];
+  pcscd -> polkit [label="authorize client", style=dotted];
+  pcscd -> ccid [label="IFD handler API"];
+  ccid -> libusb; libusb -> kernel; kernel -> dev [label="bulk / interrupt"];
+}

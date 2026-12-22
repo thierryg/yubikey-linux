@@ -1,0 +1,20 @@
+digraph tpm2 {
+  rankdir=LR;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10, style=filled, fillcolor="#eef3fb", color="#4a6fa5"];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  os [label="{Linux|tpm2-tss (ESAPI/FAPI)\l/dev/tpmrm0 resource manager\l}", fillcolor="#e6f4e6", color="#4a8a4a"];
+  subgraph cluster_tpm { label="TPM 2.0 boundary"; fontname="DejaVu Sans"; color="#7a5aa5";
+    io [label="{I/O buffer|TIS FIFO (LPC/SPI/I2C) or CRB\l}"];
+    exe [label="{Execution engine|command parsing\lauthorization, sessions\l}"];
+    crypto [label="{Crypto subsystem|RSA, ECC, AES-CFB,\lSHA-1/256/384, HMAC, KDFa/KDFe\l}"];
+    rng [label="{RNG|TRNG + DRBG\l}"];
+    keygen [label="{Key generation|primary keys from seeds\l}"];
+    vol [label="{Volatile memory|PCR banks (24 x n)\ltransient objects 0x80..\lsessions 0x02/0x03..\l}"];
+    nv [label="{Non-volatile memory|seeds: platform, storage, endorsement\lpersistent 0x81.., NV indices 0x01..\lDA lockout counter\l}"];
+    pwr [label="{Power detection|Startup / Shutdown\l}"];
+    io -> exe; exe -> crypto; exe -> vol; exe -> nv; crypto -> rng; keygen -> crypto; keygen -> nv; pwr -> exe;
+  }
+  os -> io [label="TPM2 commands\l(encrypted sessions)\l"];
+  fw [label="{UEFI firmware|measures boot\lPCR extend\l}", fillcolor="#fff4e0", color="#b5852b"];
+  fw -> io [label="extend PCR 0-7"];
+}

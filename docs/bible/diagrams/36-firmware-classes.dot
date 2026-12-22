@@ -1,0 +1,25 @@
+digraph fw {
+  rankdir=TB;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10, style=filled, fillcolor="#eef3fb"];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  usb [label="{UsbTransport|+mode : CCID \| HID \| vendor\l|+receive() : Frame\l+send(frame) : void\l}"];
+  disp [label="{CommandDispatcher||+dispatch(req) : Response\l}"];
+  pol [label="{PolicyEngine|-rules : KeyPolicy[]\l|+check(op, keyId, ctx) : Decision\l}", fillcolor="#fdf0e6"];
+  up [label="{UserPresence|-button : Gpio\l-leds : Led[3]\l|+request(timeoutMs) : bool\l}"];
+  km [label="{KeyManager|-slots : KeyMeta[]\l|+generate(type, policy) : KeyId\l+delete(id) : void\l+attest(id) : Cert\l}"];
+  cs [label="{CryptoService||+sign(id, digest) : bytes\l+ecdh(id, peer) : bytes\l+random(n) : bytes\l}"];
+  audit [label="{AuditLogger|-chainHead : Hash\l|+append(event) : void\l+export() : Log\l}"];
+  sem [label="{SecureElementManager|-active : ISecureElement\l|+probe() : void\l+openSecureChannel() : void\l}"];
+  ise [label="{\<\<interface\>\>\nISecureElement||+generateKey()\l+sign()\l+ecdh()\l+getRandom()\l+deleteObject()\l+attest()\l+capabilities()\l}", fillcolor="#f1eafa"];
+  se050 [label="{SE050Backend|T=1 over I2C, PlatformSCP03\l}"];
+  atecc [label="{ATECC608Backend|slots, P-256\l}"];
+  optiga [label="{OptigaTrustMBackend|shielded connection\l}"];
+  hal [label="{HAL|+i2c, gpio, timer, usb, flash\l}", fillcolor="#fff4e0"];
+  usb -> disp; disp -> pol [label="check first"]; pol -> up [label="presence?"];
+  disp -> km; disp -> cs; disp -> audit;
+  km -> sem; cs -> sem; sem -> ise;
+  se050 -> ise [arrowhead=onormal, style=dashed, label="implements"];
+  atecc -> ise [arrowhead=onormal, style=dashed];
+  optiga -> ise [arrowhead=onormal, style=dashed];
+  se050 -> hal; atecc -> hal; optiga -> hal; usb -> hal; up -> hal;
+}

@@ -1,0 +1,32 @@
+[Desktop Entry]
+Type=Application
+Name=Security Key Configurator
+Name[fr]=Configurateur de clés de sécurité
+Name[de]=Sicherheitsschlüssel-Konfigurator
+Name[es]=Configurador de llaves de seguridad
+Name[nl]=Configurator voor beveiligingssleutels
+Name[pt]=Configurador de chaves de segurança
+Name[id]=Konfigurator Kunci Keamanan
+Name[ja]=セキュリティキー設定
+Name[ko]=보안 키 구성
+Name[ru]=Настройка ключей безопасности
+Name[zh_TW]=安全金鑰設定工具
+Comment=Configure YubiKey, Nitrokey, smart cards, TPM and HSMs (PAM, SSH, Git, GPG, VPN, hardening)
+Exec=yubikey-linux-gui %U
+TryExec=yubikey-linux-gui
+Icon=yubikey-linux
+Terminal=false
+Categories=System;Security;Settings;Qt;
+Keywords=yubikey;fido2;u2f;pam;ssh;gpg;smartcard;hsm;tpm;security;
+StartupNotify=true
+Actions=advanced;dashboard;
+
+[Desktop Action advanced]
+Name=Advanced guided setup
+Name[fr]=Configuration avancée guidée
+Exec=yubikey-linux-gui --advanced
+
+[Desktop Action dashboard]
+Name=Security dashboard
+Name[fr]=Tableau de bord sécurité
+Exec=yubikey-linux-gui --page dashboard

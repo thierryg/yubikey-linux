@@ -1,0 +1,15 @@
+digraph gitsign {
+  rankdir=LR;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  git [label="{git|commit.gpgSign\ltag.gpgSign\luser.signingKey\lgpg.format\l}"];
+  opgp [label="{gpg.format=openpgp (default)|gpg.openpgp.program = gpg\l}"];
+  ssh [label="{gpg.format=ssh (Git 2.34+)|gpg.ssh.program = ssh-keygen\lgpg.ssh.allowedSignersFile\l}"];
+  x509 [label="{gpg.format=x509|gpg.x509.program = gpgsm\lor smimesign / gitsign\l}"];
+  agent [label="{gpg-agent + scdaemon|OpenPGP card SIG key\l}"];
+  sk [label="{ssh-agent / libfido2|ed25519-sk key\lor PKCS#11 PIV key\l}"];
+  gpgsm [label="{gpgsm|PIV card via scdaemon\l}"];
+  sig [label="{Sigstore (gitsign)|Fulcio short-lived cert\lRekor transparency log\l}"];
+  git -> opgp; git -> ssh; git -> x509;
+  opgp -> agent; ssh -> sk; x509 -> gpgsm; x509 -> sig [label="keyless OIDC"];
+}

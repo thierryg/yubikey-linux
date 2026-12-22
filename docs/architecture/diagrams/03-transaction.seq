@@ -1,0 +1,32 @@
+title: Transaction.execute with a failure and rollback
+participant A "Application" app
+participant T "Transaction" app
+participant C1 "ManagedBlockChange\n/etc/pam.d/sudo" app
+participant C2 "CommandChange\nudevadm" app
+participant R "CommandRunner" host
+participant F "fsutil\n(atomic write)" kernel
+participant J "Journal" app
+participant B "EventBus" app
+phase : Apply in plan order
+A -> T : execute()
+T -> C1 : apply(runner)
+C1 -> F : read_text, backup_file, atomic_write
+F --> C1 : written (tmp + fsync + rename)
+C1 --> T : ok (previous text, mode, written digest kept)
+T -> T : applied.append(C1)
+T -> C2 : apply(runner)
+C2 -> R : run(CommandSpec(check=True))
+R --> C2 : CommandError (returncode 1)
+C2 --> T : raises (any exception)
+phase : Rollback newest first
+T -> C1 : rollback(runner)
+C1 -> F : digest unchanged: atomic_write(previous text, previous mode)
+C1 --> T : restored
+T -> B : on_event("transaction.rolled_back")
+T --> A : TransactionError(rolled_back=True)
+note T : KeyboardInterrupt / SystemExit propagate after rollback
+note J : nothing is journaled for a failed transaction
+phase : Success path (no failure)
+T -> J : append(entry) under flock(journal.json.lock)
+T -> B : on_event("transaction.applied")
+T --> A : transaction id (12 hex digits)

@@ -1,0 +1,20 @@
+title: OpenSSH public-key authentication with an ed25519-sk key
+participant K "Security key\n(FIDO2)" peer
+participant C "ssh client\n+ libfido2 (internal sk)" host
+participant S "sshd\n(server)" app
+phase : Transport and key exchange
+C -> S : SSH_MSG_KEXINIT ... NEWKEYS (session id H)
+phase : User authentication (RFC 4252 publickey)
+C -> S : USERAUTH_REQUEST publickey, alg sk-ssh-ed25519@openssh.com, pubkey (no sig)
+S -> S : key listed in authorized_keys?
+S --> C : USERAUTH_PK_OK
+C -> C : build data = H || USERAUTH_REQUEST fields
+C -> K : authenticatorGetAssertion(rpId=ssh:, clientDataHash=SHA256(data), allowList=[key handle])
+note C : stdout: Confirm user presence for key ED25519-SK SHA256:...
+K -> K : wait for touch (and PIN if verify-required)
+K --> C : flags, counter, Ed25519 signature
+C -> S : USERAUTH_REQUEST with signature (sig + flags + counter)
+S -> S : verify sig over SHA256(app) || flags || counter || SHA256(data)
+S -> S : enforce touch-required / verify-required policy
+S --> C : USERAUTH_SUCCESS
+note K : key handle in id_ed25519_sk is useless without the device

@@ -1,0 +1,33 @@
+title: Building and probing one USB device (DeviceInventory.scan)
+participant I "DeviceInventory" app
+participant E "UsbEnumerator" kernel
+participant C "IdentificationChain" app
+participant K "KnowledgeBase" app
+participant Y "YkmanProvider" ctrl
+participant G "GpgCardProvider" ctrl
+participant F "Fido2Provider" ctrl
+participant R "CommandRunner" host
+phase : Enumeration (sysfs, no privilege)
+I -> E : list()
+E -> E : read idVendor, idProduct, serial, bcdDevice, interfaces
+E -> E : parse HID report_descriptor (usage page 0xF1D0)
+E --> I : UsbDevice(1050:0407, interfaces otp fido ccid)
+phase : Identification chain
+I -> C : identify(usb)
+C -> K : by_vid_pid(1050, 0407)
+K --> C : yubikey-4-5-all
+C --> I : Identification(confidence vidpid)
+I -> I : seed capabilities from KB (source knowledge-base:vidpid)
+phase : Probing (skipped when cached)
+I -> Y : applies_to? available? safe_probe(device)
+Y -> R : ykman list --serials ; ykman --device S info ; ykman piv info
+R --> Y : text output
+Y --> I : report (applications, firmware, advisories, PIV slots)
+I -> I : merge(report.capabilities, authoritative = no errors)
+I -> G : safe_probe(device) (openpgp available or unknown, CCID)
+G -> R : gpg --batch --card-status --with-colons
+G --> I : report (OpenPGP version, key fingerprints)
+I -> F : safe_probe(device) (fido interface with hidraw)
+F -> R : fido2-token -I /dev/hidrawN
+F --> I : report (versions, PIN state, algorithms)
+I -> I : cache[device.id] = device

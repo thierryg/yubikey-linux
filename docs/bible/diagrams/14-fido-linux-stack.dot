@@ -1,0 +1,20 @@
+digraph fido {
+  rankdir=TB;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  rp [label="{Relying Party server|+stores credential ID + COSE public key\l+verifies signature, rpIdHash, origin\l}"];
+  js [label="{Web page JavaScript|navigator.credentials.create() / get()\l}"];
+  br [label="{Browser (WebAuthn client)|+computes clientDataJSON\l+checks RP ID vs origin\l+CTAP2 / CTAP1 client\l}"];
+  cli [label="{Native clients|ssh (libfido2), pam_u2f,\lsystemd-cryptenroll, fido2-tools\l}"];
+  lib [label="{libfido2|+fido_dev_make_cred()\l+fido_dev_get_assert()\l+CTAPHID framing\l}"];
+  hid [label="{/dev/hidrawN|udev: uaccess / 70-u2f.rules\l}"];
+  krn [label="{Linux kernel|usbhid + hidraw\l}"];
+  dev [label="{Authenticator|+usage page 0xF1D0\l+CTAPHID 64-byte reports\l+U2F + CTAP2 applets\l}"];
+  rp -> js [label="challenge, options (HTTPS)"];
+  js -> br [label="WebAuthn API"];
+  br -> hid [label="CTAPHID (own HID code\nor libfido2 in Firefox/Chromium)"];
+  cli -> lib;
+  lib -> hid;
+  hid -> krn;
+  krn -> dev [label="USB interrupt IN/OUT"];
+}

@@ -1,0 +1,27 @@
+digraph discovery {
+  rankdir=TB;
+  graph [fontname="DejaVu Sans", fontsize=10, nodesep=0.3, ranksep=0.5];
+  node [shape=record, fontname="DejaVu Sans", fontsize=10, style=filled, fillcolor="#eef3fb", color="#4a6fa5"];
+  edge [fontname="DejaVu Sans", fontsize=9];
+
+  Inv [label="{DeviceInventory|+enumerator, kb, chain\l+providers, tpm\l-_cache : id -\> SecurityDevice\l-_lock : RLock\l|+build(usb) : SecurityDevice\l+probe(device) : SecurityDevice\l+scan(probe, include_all, refresh)\l+find(device_id)\l}", fillcolor="#e6f4e6", color="#4a8a4a"];
+  Mon [label="{DeviceMonitor|+enumerator, bus, interval\l+inventory\l-_known : id -\> UsbDevice\l|+prime(), poll_once()\l+start(), stop()\l}", fillcolor="#e6f4e6", color="#4a8a4a"];
+  Enum [label="{UsbEnumerator|+root = /sys/bus/usb/devices\l|+list() : List[UsbDevice]\l+read_device(path)\l}"];
+  Hid [label="{hid module|iter_items(desc)\lusage_pages(desc)\lis_fido(desc)\l}"];
+  Tpm [label="{TpmDetector|+root = /sys/class/tpm\l+dev_root = /dev\l|+list() : List[SecurityDevice]\l}"];
+  KB [label="{KnowledgeBase|+devices, vendors, categories, raw\l|+load(raw)\l+by_vid_pid, by_product\l+by_vendor, by_atr, get\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+  Chain [label="{IdentificationChain|+kb, identifiers\l|+add(identifier, index)\l+identify(usb) : Identification\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+  Idf [label="{\<\<abstract\>\>\nIdentifier|+identify(dev, kb)\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+  Ids [label="{VidPidIdentifier\l|ProductStringIdentifier\l|VendorIdentifier\l|InterfaceClassIdentifier\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+  Prov [label="{\<\<abstract\>\>\nDeviceProvider|+name, programs, runner\l|+available() : bool\l+applies_to(device) : bool\l+probe(device) : ProviderReport\l+safe_probe(device)\l}", fillcolor="#fdf0e6", color="#b5652b"];
+  Provs [label="{YkmanProvider (ykman)\l|GpgCardProvider (gpg-card)\l|Fido2Provider (fido2)\l|Pkcs11Provider (pkcs11)\l|YubiHsmProvider (yubihsm)\l}", fillcolor="#fdf0e6", color="#b5652b"];
+  Reg [label="{ProviderRegistry|-_classes : name -\> class\l|+register(cls), names()\l+create(runner, only)\l+load_entry_points(group)\l}", fillcolor="#fdf0e6", color="#b5652b"];
+
+  Inv -> Enum; Inv -> Chain; Inv -> Tpm; Inv -> Prov [label="providers *"];
+  Mon -> Enum; Mon -> Inv [style=dashed, label="build() to filter"];
+  Enum -> Hid [style=dashed, label="report_descriptor"];
+  Chain -> KB; Chain -> Idf [label="ordered *"];
+  Ids -> Idf [arrowhead=onormal];
+  Provs -> Prov [arrowhead=onormal];
+  Reg -> Prov [style=dashed, label="creates"];
+}

@@ -1,0 +1,150 @@
+Hardware Security Module|HSM
+Secure Element|SE
+Trusted Platform Module|TPM
+TPM 2.0
+firmware TPM|fTPM
+discrete TPM|dTPM
+Trusted Execution Environment|TEE
+ARM TrustZone|TrustZone
+Secure Enclave
+Intel SGX|SGX
+smart card
+cryptographic token
+security key
+hardware password manager
+cryptographic module
+cryptographic boundary
+Atalla Box
+ISO/IEC 7816
+APDU
+JavaCard|Java Card
+GlobalPlatform
+SCP03
+SCP11
+PKCS#11|Cryptoki
+PC/SC
+pcsc-lite|pcscd
+CCID
+CTAPHID
+HID usage page 0xF1D0|0xF1D0
+YubiKey
+YubiKey NEO
+YubiKey 5
+YubiHSM 2
+Yubico OTP
+Nitrokey
+SmartCard-HSM
+OpenPGP card
+PIV
+FIDO Alliance
+U2F
+FIDO2
+WebAuthn
+CTAP2
+passkey|passkeys
+attestation
+FIDO Metadata Service|MDS
+HOTP
+TOTP
+OATH
+secure microcontroller|secure MCU
+TRNG
+DRBG
+PCR
+measured boot
+Secure Boot
+Storage Root Key|SRK
+key hierarchy
+master key
+Security World
+M-of-N|quorum
+STRIDE
+side-channel attack|side channel
+Simple Power Analysis|SPA
+Differential Power Analysis|DPA
+Correlation Power Analysis|CPA
+electromagnetic analysis|EM analysis
+fault injection
+voltage glitching|glitch
+masking
+blinding
+tamper evident|tamper evidence
+tamper responsive|tamper response
+zeroization
+ROCA|CVE-2017-15361
+EUCLEAK
+YSA-2019-02
+YSA-2024-03
+TPM-Fail
+Minerva
+faulTPM
+Foreshadow
+Hidden Number Problem|lattice attack
+AES
+AES-GCM|GCM
+AES-CCM|CCM
+AES Key Wrap|RFC 3394|KWP
+SHA-2|SHA-256
+SHA-3|SHAKE
+HMAC
+HKDF
+SP 800-108
+SP 800-90A
+SP 800-90B
+RSA
+PKCS#1 v1.5
+RSA-PSS|PSS
+OAEP
+ECDSA
+EdDSA|Ed25519
+X25519|Curve25519
+P-256
+Brainpool
+ECDH
+post-quantum cryptography|PQC
+Shor's algorithm|Shor
+Grover's algorithm|Grover
+harvest now, decrypt later|HNDL
+ML-KEM|FIPS 203
+ML-DSA|FIPS 204
+SLH-DSA|FIPS 205
+FN-DSA|Falcon
+HQC
+LMS
+XMSS
+SP 800-208
+hybrid key exchange|X25519MLKEM768
+CNSA 2.0
+oqs-provider
+key lifecycle
+crypto-period|cryptoperiod
+SP 800-57
+SP 800-130
+key ceremony
+key escrow
+DKEK
+Shamir secret sharing|secret sharing
+revocation
+CKA_EXTRACTABLE
+FIPS 140-3
+FIPS 140-2
+ISO/IEC 19790
+CMVP
+CAVP
+ESV
+Common Criteria|ISO/IEC 15408
+EAL
+AVA_VAN
+Protection Profile|PP
+PP-0084
+EN 419 221-5
+ANSSI
+CSPN
+qualification
+eIDAS
+QSCD
+EUCC
+Cyber Resilience Act|CRA
+NIS2
+PCI PTS HSM
+FIDO certification

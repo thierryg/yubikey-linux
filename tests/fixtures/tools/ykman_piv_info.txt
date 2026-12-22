@@ -1,0 +1,16 @@
+PIV version:              5.4.3
+PIN tries remaining:      3/3
+Management key algorithm: TDES
+WARNING: Using default Management key!
+CHUID: 3019d4e739da739ced39ce739d836858210842108421c84210c3eb34109f4d02
+CCC:   No data available
+Slot 9A (AUTHENTICATION):
+  Algorithm:    ECCP256
+  Subject DN:   CN=SSH key
+  Issuer DN:    CN=SSH key
+  Serial:       12:34
+  Not before:   2024-01-01T00:00:00
+  Not after:    2034-01-01T00:00:00
+Slot 9C (SIGNATURE):
+  Algorithm:    RSA2048
+  Subject DN:   CN=Signer

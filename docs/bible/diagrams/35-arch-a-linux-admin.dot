@@ -1,0 +1,22 @@
+digraph archA {
+  rankdir=LR;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10, style=filled, fillcolor="#eef3fb"];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  yk [label="{YubiKey 5 (primary + backup)}", fillcolor="#f1eafa"];
+  fido [label="{FIDO2 / U2F}", fillcolor="#fdf0e6"];
+  pgp [label="{OpenPGP}", fillcolor="#fdf0e6"];
+  piv [label="{PIV}", fillcolor="#fdf0e6"];
+  webauthn [label="{WebAuthn|IdP, Proxmox, GitLab\l}"];
+  gpg [label="{GnuPG|sign, encrypt, pass\l}"];
+  x509 [label="{X.509|VPN, Wi-Fi\l}"];
+  ws [label="{Linux workstation|libfido2, pcscd, gpg-agent\l}", fillcolor="#e6f4e6"];
+  pam [label="{PAM|pam-u2f: login, sudo\l}"];
+  ssh [label="{SSH|ed25519-sk resident\l}"];
+  sudo [label="{sudo}"];
+  srv [label="{Servers|authorized_keys, CA certs\l}", fillcolor="#fff4e0"];
+  yk -> fido; yk -> pgp; yk -> piv;
+  fido -> webauthn; pgp -> gpg; piv -> x509;
+  webauthn -> ws; gpg -> ws; x509 -> ws;
+  ws -> pam; ws -> ssh; pam -> sudo;
+  ssh -> srv [label="public keys only"];
+}

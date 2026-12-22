@@ -1,0 +1,35 @@
+# Book order for md2pdf.py; "noindex" excludes a chapter from the index.
+01-history.md
+02-taxonomy.md
+03-hardware-architecture.md
+04-physical-security-attacks.md
+05-cryptography-theory.md
+06-post-quantum.md
+07-key-lifecycle.md
+08-certifications.md
+10-smartcard-ccid-pcsc.md
+11-pkcs11-openssl.md
+12-piv-x509-pki.md
+13-openpgp-card.md
+14-fido-u2f-fido2-webauthn.md
+15-otp-challenge-response.md
+16-linux-pam.md
+17-ssh.md
+18-git-signing.md
+19-disk-encryption-luks.md
+20-network-vpn-8021x.md
+21-devops-cicd-kubernetes.md
+22-tpm2-linux.md
+23-linux-hardening.md
+24-devsecops-secrets.md
+30-usb-hsm.md
+31-security-keys.md
+32-hsm-vendors.md
+33-cloud-hsm.md
+34-choosing-an-hsm.md
+35-reference-architectures.md
+36-open-hardware-hsm.md
+90-supported-hardware.md
+91-glossary.md noindex
+92-bibliography.md noindex
+93-reference-links.md noindex

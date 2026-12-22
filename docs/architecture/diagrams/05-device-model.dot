@@ -1,0 +1,22 @@
+digraph model {
+  rankdir=LR;
+  graph [fontname="DejaVu Sans", fontsize=10, nodesep=0.3, ranksep=0.6];
+  node [shape=record, fontname="DejaVu Sans", fontsize=10, style=filled, fillcolor="#eef3fb", color="#4a6fa5"];
+  edge [fontname="DejaVu Sans", fontsize=9];
+
+  SD [label="{SecurityDevice|+id : str\l+vendor, model, category\l+transport : usb, tpm\l+known_id : str\l+confidence : str\l+firmware, serial, notes\l|+is_security_device : bool\l+objects : list\l+to_dict(full)\l}", fillcolor="#e6f4e6", color="#4a8a4a"];
+  UD [label="{UsbDevice (frozen)|+sysfs_name, busnum, devnum\l+vid, pid (lower-case hex)\l+manufacturer, product, serial\l+version (bcdDevice)\l+speed, device_class\l+interfaces, hidraw\l|+id = usb:VID:PID:SERIAL\l+interface_kinds\l+lsusb_line()\l}"];
+  UI [label="{UsbInterface (frozen)|+number, cls, subclass, protocol\l+driver\l+hid_fido : bool\l|+kind : ccid, fido, hid, otp,\l mass_storage, vendor, class_XX\l}"];
+  CS [label="{CapabilitySet|+items : name -\> Capability\l|+set(cap, authoritative)\l+merge(other, authoritative)\l+state(name), has(name)\l+any_available(names)\l}", fillcolor="#fff4e0", color="#b5852b"];
+  Cap [label="{Capability|+name\l+state : CapabilityState\l+source, detail\l}", fillcolor="#fff4e0", color="#b5852b"];
+  PR [label="{ProviderReport|+provider : str\l+properties : dict\l+objects : list\l+errors : list\l}"];
+  KD [label="{KnownDevice (frozen)|+id, vendor, model, category\l+match : vid, pid,\l product_regex, atr_regex\l+usb_interfaces, capabilities\l+confidence, notes\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+
+  SD -> UD [arrowtail=diamond, dir=back, label="usb 0..1"];
+  UD -> UI [arrowtail=diamond, dir=back, label="interfaces *"];
+  SD -> CS [arrowtail=diamond, dir=back, label="capabilities"];
+  CS -> Cap [arrowtail=diamond, dir=back, label="*"];
+  SD -> PR [arrowtail=diamond, dir=back, label="reports *"];
+  PR -> CS [arrowtail=diamond, dir=back, label="capabilities"];
+  SD -> KD [style=dashed, label="known_id"];
+}

@@ -1,0 +1,16 @@
+# Python bytecode and caches -- never versioned
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+.venv/
+# Documentation build intermediates (the PDFs themselves are versioned)
+docs/**/build/
+# Docker validation outputs
+tests/docker/results/

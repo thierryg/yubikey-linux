@@ -1,0 +1,21 @@
+digraph sshpaths {
+  rankdir=LR;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  ssh [label="{ssh client|IdentityFile\lIdentityAgent\lPKCS11Provider\lSecurityKeyProvider\l}"];
+  sk [label="{FIDO path|ed25519-sk / ecdsa-sk\lid_ed25519_sk (key handle stub)\llibfido2 via hidraw\l}"];
+  agent [label="{ssh-agent|ssh-add -K (resident)\lssh-add -s PKCS11 lib\l}"];
+  gpga [label="{gpg-agent|enable-ssh-support\lsshcontrol keygrips\lS.gpg-agent.ssh socket\l}"];
+  scd [label="{scdaemon|OpenPGP card AUT key\lPC/SC or direct CCID\l}"];
+  p11 [label="{PKCS#11 module|libykcs11.so\lopensc-pkcs11.so\lPIV slot 9a\l}"];
+  key [label="{Hardware token|FIDO2 applet\lOpenPGP applet\lPIV applet\l}"];
+  ssh -> sk [label="direct"];
+  ssh -> agent [label="SSH_AUTH_SOCK"];
+  ssh -> gpga [label="SSH_AUTH_SOCK"];
+  ssh -> p11 [label="-I / PKCS11Provider"];
+  agent -> sk; agent -> p11;
+  gpga -> scd [label="Assuan"];
+  sk -> key [label="CTAPHID"];
+  scd -> key [label="CCID APDU"];
+  p11 -> key [label="CCID APDU"];
+}

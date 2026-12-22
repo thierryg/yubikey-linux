@@ -1,0 +1,50 @@
+digraph history {
+  rankdir=LR;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10, style=filled, fillcolor="#eef3fb", color="#4a6fa5"];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#555555"];
+
+  subgraph cluster_bank { label="Banking / mainframe HSM"; fontname="DejaVu Sans"; color="#b5852b";
+    atalla [label="{Atalla Box|1973\l}"];
+    ibm [label="{IBM 3848 / key hierarchy|1977-1978\l}"];
+    i4758 [label="{IBM 4758|1997, FIPS 140-1 L4\l}"];
+    nethsm [label="{Network HSM|nShield, Luna, u.trust,\lProteccio, payShield\l}"];
+    atalla -> ibm -> i4758 -> nethsm;
+  }
+  subgraph cluster_card { label="Smart cards"; fontname="DejaVu Sans"; color="#4a8a4a";
+    moreno [label="{Moreno patent|1974\l}"];
+    cp8 [label="{Bull CP8|1979\l}"];
+    iso [label="{ISO/IEC 7816|1987-\l}"];
+    sim [label="{SIM / EMV / JavaCard|1991-1997\l}"];
+    moreno -> cp8 -> iso -> sim;
+  }
+  subgraph cluster_tpm { label="Platform trust"; fontname="DejaVu Sans"; color="#7a5aa5";
+    tcpa [label="{TCPA / TPM 1.1b|1999-2003\l}"];
+    tpm12 [label="{TPM 1.2|2003\l}"];
+    tpm20 [label="{TPM 2.0|2014\l}"];
+    tcpa -> tpm12 -> tpm20;
+  }
+  subgraph cluster_auth { label="User authentication"; fontname="DejaVu Sans"; color="#b5652b";
+    otp [label="{SecurID / OATH OTP|1987-2011\l}"];
+    yk [label="{YubiKey OTP|2008\l}"];
+    neo [label="{YubiKey NEO|2012\l}"];
+    u2f [label="{FIDO U2F|2014\l}"];
+    fido2 [label="{FIDO2 / WebAuthn|2018-2019\l}"];
+    passkey [label="{Passkeys|2022-\l}"];
+    otp -> yk -> neo -> u2f -> fido2 -> passkey;
+  }
+  subgraph cluster_tee { label="On-die isolation"; fontname="DejaVu Sans"; color="#4a6fa5";
+    tz [label="{ARM TrustZone|2004\l}"];
+    sep [label="{Apple Secure Enclave|2013\l}"];
+    sgx [label="{Intel SGX|2015\l}"];
+    tz -> sep -> sgx;
+  }
+  pkcs11 [label="{PKCS#11|1995 -\> 3.x\l}", fillcolor="#fff4e0"];
+  fips [label="{FIPS 140 / Common Criteria|1994 -\> 140-3\l}", fillcolor="#fff4e0"];
+  cloud [label="{Cloud HSM / KMS|2013-\l}", fillcolor="#fff4e0"];
+  pqc [label="{PQC transition|FIPS 203/204/205 (2024)\l}", fillcolor="#fdf0e6"];
+
+  nethsm -> pkcs11; sim -> pkcs11; neo -> pkcs11 [style=dashed];
+  sim -> neo [label="secure element"];
+  nethsm -> cloud; tpm20 -> pqc; cloud -> pqc; fido2 -> pqc [style=dashed];
+  fips -> nethsm [style=dashed]; fips -> yk [style=dashed, label="YubiKey FIPS"];
+}

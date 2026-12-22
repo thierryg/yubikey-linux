@@ -1,0 +1,19 @@
+title: Signature with user presence on the RP2040 + SE050 device
+participant H "Host\nPKCS#11 module" host
+participant F "RP2040 firmware\n(dispatcher, policy)" ctrl
+participant U "Button + LEDs" peer
+participant S "SE050\nsecure element" peer
+phase : Request
+H -> F : SIGN(keyId, digest) over USB
+F -> F : PolicyEngine.check(sign, keyId)
+note F : reject at once if key usage or PIN state forbids it
+phase : User presence
+F -> U : blue LED blinking
+U --> F : button pressed within timeout
+phase : Secure element operation
+F -> S : APDU ECDSASign(objectId, digest) in Platform SCP03 session
+S -> S : check object policy (PIN verified, sign allowed)
+S --> F : signature
+F -> F : AuditLogger.append(sign, keyId, hash(digest))
+F --> H : signature
+F -> U : green LED

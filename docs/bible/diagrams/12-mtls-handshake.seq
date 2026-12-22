@@ -1,0 +1,18 @@
+title: TLS 1.3 client authentication with a token-resident key
+participant B "Client\n(curl / browser)" app
+participant T "Token\n(PIV slot 9A)" peer
+participant S "Server\n(nginx)" host
+B -> S : ClientHello
+S --> B : ServerHello, EncryptedExtensions
+S --> B : CertificateRequest (signature_algorithms, CA names)
+S --> B : Certificate, CertificateVerify, Finished
+B -> B : choose client cert matching CA names
+B -> T : VERIFY PIN (once per session)
+B -> T : GENERAL AUTHENTICATE 9A (transcript hash)
+T -> T : touch check, sign
+T --> B : signature
+B -> S : Certificate (leaf + intermediates)
+B -> S : CertificateVerify (token signature)
+B -> S : Finished
+S -> S : verify chain, EKU clientAuth, CRL/OCSP
+S --> B : application data

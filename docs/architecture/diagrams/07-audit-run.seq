@@ -1,0 +1,26 @@
+title: Audit run (yubikey-linux audit, dashboard tab, GET /v1/audit)
+participant F "Front end" app
+participant A "Application" app
+participant I "DeviceInventory" app
+participant D "Auditor" app
+participant K "Check\n(x54)" app
+participant E "AuditEnv" app
+participant H "Host\n(procfs, sysfs, /etc, tools)" kernel
+F -> A : audit(domains, devices=None, user)
+A -> I : devices() (probed, cached)
+I --> A : SecurityDevice list (with provider reports)
+A -> E : AuditEnv(probe_runner, devices, user_home, user_name, family)
+A -> D : Auditor().run(env, domains)
+phase : For each check (filtered by domain)
+D -> K : run(env)
+K -> E : read(path) / sysctl(key) / cmd(argv) / exists(path)
+E -> H : read file or run read-only command
+H --> E : content, or PermissionError
+E --> K : value, or None (path added to unreadable)
+K -> K : evaluate -> (status, evidence)
+K --> D : Finding (remediation only if fail or warn)
+note K : any exception becomes status error
+phase : Scoring
+D --> A : AuditReport(findings)
+A --> F : report: score, grade, domains, findings
+F -> F : render table / dashboard / JSON

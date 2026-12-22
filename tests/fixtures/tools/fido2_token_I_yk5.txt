@@ -1,0 +1,18 @@
+proto: 0x02
+major: 0x05
+minor: 0x04
+build: 0x03
+caps: 0x05 (wink, cbor, msg)
+version strings: U2F_V2, FIDO_2_0, FIDO_2_1_PRE
+extension strings: credProtect, hmac-secret
+transport strings: nfc, usb
+algorithms: es256 (public-key), eddsa (public-key)
+aaguid: cb69481e8ff7403993ec0a2729a154a8
+options: rk, up, noplat, clientPin, credentialMgmtPreview
+fwversion: 0x50403
+maxmsgsiz: 1200
+maxcredcntlst: 8
+maxcredidlen: 128
+pin protocols: 2, 1
+pin retries: 8
+uv retries: undefined

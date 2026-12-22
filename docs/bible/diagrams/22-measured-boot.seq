@@ -1,0 +1,22 @@
+title: Measured boot on a UEFI Linux system (PCR extends)
+participant R "CRTM / UEFI\nfirmware" host
+participant B "shim + boot loader\n(or systemd-boot)" app
+participant K "Linux kernel\n+ systemd-stub UKI" kernel
+participant U "initrd / systemd\n(userspace)" app
+participant T "TPM 2.0\nPCR banks" peer
+phase : Firmware
+R -> T : extend PCR 0 (firmware code), PCR 1 (config)
+R -> T : extend PCR 2/3 (option ROMs), PCR 4 (boot loader image)
+R -> T : extend PCR 7 (Secure Boot: PK, KEK, db, dbx, authority used)
+phase : Boot loader
+B -> T : extend PCR 4 (next image), PCR 7 (shim/MOK authority)
+B -> T : extend PCR 14 (MokList), PCR 8/9 (GRUB commands / files)
+phase : UKI and kernel
+K -> T : extend PCR 11 (UKI sections: .linux .osrel .cmdline .initrd ...)
+K -> T : extend PCR 12 (credentials, overridden cmdline), PCR 13 (sysexts)
+K -> T : IMA (if enabled): PCR 10 for executed files
+phase : Userspace
+U -> T : extend PCR 11 phase words (enter-initrd, leave-initrd, ready)
+U -> T : extend PCR 15 (machine-id, root fs volume key / UUID via systemd-pcrfs)
+note T : event log in /sys/kernel/security/tpm0/binary_bios_measurements
+U -> T : TPM2_Unseal with PolicyPCR: succeeds only for expected values

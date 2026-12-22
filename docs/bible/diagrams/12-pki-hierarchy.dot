@@ -1,0 +1,17 @@
+digraph pki {
+  rankdir=TB;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  root [label="{Root CA|key: offline token A (+ backup)\lvalidity 20 y, pathlen 1\l|signs issuing CA, root CRL\l}"];
+  iss [label="{Issuing CA|key: token B / HSM on CA host\lvalidity 5 y, pathlen 0\l|signs end entities, CRL, OCSP signer\l}"];
+  ocsp [label="{OCSP responder|delegated signer cert\l}"];
+  crl [label="{CRL distribution|http://pki.example.org/*.crl\l}"];
+  u1 [label="{User token|9A clientAuth, 9C signing\l9D encryption\l}"];
+  srv [label="{Server certificate|serverAuth\l}"];
+  rp [label="{Relying parties|nginx mTLS, OpenVPN, RADIUS,\lSSSD smart-card login\l}"];
+  root -> iss [label="issues"];
+  iss -> u1 [label="issues"]; iss -> srv [label="issues"]; iss -> ocsp [label="delegates"];
+  iss -> crl [label="publishes"];
+  rp -> crl [style=dashed, label="fetch"]; rp -> ocsp [style=dashed, label="query"];
+  u1 -> rp [label="authenticates to"];
+}

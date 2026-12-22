@@ -1,0 +1,25 @@
+title: WebAuthn registration (navigator.credentials.create) over CTAP2
+participant R "Relying Party\nserver" peer
+participant B "Browser\n(WebAuthn client)" app
+participant K "Authenticator\n(CTAPHID)" host
+phase : Options
+R --> B : PublicKeyCredentialCreationOptions (challenge, rp.id, user.id, pubKeyCredParams)
+B -> B : check rp.id is registrable suffix of origin
+B -> B : clientDataJSON {type webauthn.create, challenge, origin}
+phase : CTAPHID transport
+B -> K : CTAPHID_INIT (broadcast CID FFFFFFFF, 8-byte nonce)
+K --> B : nonce + new CID + capabilities (CBOR, WINK)
+B -> K : CTAPHID_CBOR 0x04 authenticatorGetInfo
+K --> B : versions, extensions, aaguid, options {rk, clientPin, uv}
+phase : PIN / UV (if required)
+B -> K : 0x06 clientPIN getKeyAgreement / getPinUvAuthToken
+K --> B : encrypted pinUvAuthToken
+phase : Make credential
+B -> K : 0x01 makeCredential {1 clientDataHash, 2 rp, 3 user, 4 algs, 7 options, 8 pinUvAuthParam}
+K --> B : CTAPHID_KEEPALIVE status UPNEEDED
+K -> K : user touches sensor (UP), generate key pair
+K --> B : {1 fmt packed, 2 authData (rpIdHash, flags, counter, credId, COSE key), 3 attStmt}
+phase : Verification
+B --> R : AuthenticatorAttestationResponse (clientDataJSON, attestationObject)
+R -> R : verify challenge, origin, rpIdHash, flags UP/UV, attestation
+R -> R : store credentialId + public key + signCount

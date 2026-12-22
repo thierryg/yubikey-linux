@@ -1,0 +1,70 @@
+threat model
+defense in depth
+sudoers|sudoers.d
+timestamp_timeout
+use_pty
+visudo
+pam_faillock|faillock
+nullok
+yescrypt
+lock on key removal|lock-on-removal
+loginctl lock-sessions|loginctl
+systemd-logind|logind
+sshd_config
+PasswordAuthentication
+KbdInteractiveAuthentication
+PermitRootLogin
+PubkeyAcceptedAlgorithms
+SSH certificate authority|SSH CA
+sysctl
+kernel.kptr_restrict|kptr_restrict
+kernel.dmesg_restrict|dmesg_restrict
+unprivileged_bpf_disabled
+bpf_jit_harden
+Yama|ptrace_scope
+kexec_load_disabled
+user namespaces|unprivileged_userns_clone|max_user_namespaces
+modules_disabled
+ldisc_autoload
+protected_symlinks|protected_hardlinks|protected_fifos|protected_regular
+suid_dumpable
+rp_filter|reverse-path filtering
+ICMP redirects|accept_redirects
+tcp_syncookies|SYN cookies
+Kernel Self-Protection Project|KSPP
+USBGuard
+BadUSB
+usbguard generate-policy
+auditd
+augenrules
+ausearch|aureport
+kernel lockdown
+SELinux
+AppArmor
+nftables|firewalld|ufw
+unattended-upgrades|dnf-automatic
+time synchronization|chrony|systemd-timesyncd
+security posture dashboard|posture dashboard
+severity weight
+CIS Benchmarks
+Ansible Vault|ansible-vault
+vault password client script|vault-pass-client
+vault_identity_list
+vault_password_file
+password-store|pass (password-store)
+.gpg-id
+SOPS
+.sops.yaml|creation_rules
+encrypted_regex
+age-plugin-yubikey
+KSOPS
+Flux
+helm-secrets
+.rpmmacros|_gpg_name
+debsign
+reprepro|aptly
+wg-quick
+PresharedKey
+workload identity federation
+secret rotation
+gitleaks|secret scanner

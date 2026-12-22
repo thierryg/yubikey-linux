@@ -1,0 +1,12 @@
+Available slots:
+Slot 0 (0x0): Yubico YubiKey OTP+FIDO+CCID 00 00
+  token label        : YubiKey PIV #12345678
+  token manufacturer : Yubico (www.yubico.com)
+  token model        : YubiKey YK5
+  token flags        : login required, rng, token initialized, PIN initialized
+  hardware version   : 1.0
+  firmware version   : 5.43
+  serial num         : 12345678
+  pin min/max        : 6/48
+Slot 1 (0x4): Nitrokey Nitrokey 3 [CCID/ICCD Interface] 01 00
+  (empty)

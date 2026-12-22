@@ -1,0 +1,27 @@
+digraph keystates {
+  rankdir=LR;
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, fillcolor="#eef3fb", color="#4a6fa5"];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  start [shape=circle, label="", width=0.2, style=filled, fillcolor="#333333"];
+  pre [label="Pre-activation\n(generated, attested,\ncert. not yet issued)"];
+  act [label="Active\n(protect + process)", fillcolor="#e6f4e6", color="#4a8a4a"];
+  sus [label="Suspended\n(on hold)"];
+  deact [label="Deactivated\n(process only:\nverify, decrypt)"];
+  comp [label="Compromised", fillcolor="#fdf0e6", color="#b5652b"];
+  dest [label="Destroyed\n(zeroized, metadata kept)"];
+  destc [label="Destroyed\nCompromised", fillcolor="#fdf0e6", color="#b5652b"];
+  start -> pre [label="generate / import"];
+  pre -> act [label="activation date,\ncertificate issued"];
+  pre -> dest [label="never used"];
+  pre -> comp [label="compromise"];
+  act -> sus [label="suspend"];
+  sus -> act [label="restore"];
+  act -> deact [label="crypto-period ends,\nrekey / rotation"];
+  sus -> deact [label="expire"];
+  act -> comp [label="compromise"];
+  sus -> comp [label="compromise"];
+  deact -> comp [label="compromise"];
+  deact -> dest [label="archive no longer\nneeded: zeroize"];
+  comp -> destc [label="zeroize"];
+  dest -> destc [label="compromise\ndiscovered later"];
+}

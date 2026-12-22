@@ -1,0 +1,29 @@
+digraph runner {
+  rankdir=TB;
+  graph [fontname="DejaVu Sans", fontsize=10, nodesep=0.35, ranksep=0.5];
+  node [shape=record, fontname="DejaVu Sans", fontsize=10, style=filled, fillcolor="#eef3fb", color="#4a6fa5"];
+  edge [fontname="DejaVu Sans", fontsize=9];
+
+  Runner [label="{\<\<abstract\>\>\nCommandRunner|+run(spec) : CommandResult\l+which(program) : str\l+call(*argv, ...) : CommandResult\l+output(*argv) : str\l+require(program, hint) : str\l}"];
+  Sub [label="{SubprocessRunner|+BASE_ENV = LC_ALL=C, LANG=C\l-_extra_path\l|no shell, timeout, redaction\lrun_as: runuser -u USER when root\l}"];
+  Dry [label="{DryRunRunner|+delegate : CommandRunner\l+recorded : List[argv]\l|returns rc 0, empty output\l}"];
+  Scr [label="{ScriptedRunner|+responses : prefix -\> result\l+programs, calls\l|+add(prefix, stdout, rc)\l+commands()\l}"];
+  Spec [label="{CommandSpec|+argv, input_text\l+secrets, timeout, env\l+check, interactive, cwd\l+run_as\l}", fillcolor="#fff4e0", color="#b5852b"];
+  Res [label="{CommandResult (frozen)|+argv (redacted), returncode\l+stdout, stderr (scrubbed)\l+duration\l|+ok : bool\l}", fillcolor="#fff4e0", color="#b5852b"];
+  Sub -> Runner [arrowhead=onormal];
+  Dry -> Runner [arrowhead=onormal];
+  Scr -> Runner [arrowhead=onormal];
+  Dry -> Runner [style=dashed, label="delegate.which()"];
+  Runner -> Spec [style=dashed, label="consumes"];
+  Runner -> Res [style=dashed, label="produces"];
+
+  Bus [label="{EventBus|-_handlers : topic -\> list\l-_lock : RLock\l|+subscribe(topic, h) : unsubscribe\l+publish(topic, **payload) : Event\l+subscriber_count(topic)\l}", fillcolor="#e6f4e6", color="#4a8a4a"];
+  Event [label="{Event (frozen)|+topic : str\l+payload : dict\l}", fillcolor="#e6f4e6", color="#4a8a4a"];
+  Mon [label="{DeviceMonitor|producer\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+  TxP [label="{Application.apply|producer (via Transaction.on_event)\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+  Cons [label="{Tray, MainWindow, Cli._watch|consumers\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+  Mon -> Bus [label="device.added / removed\ldevices.refreshed"];
+  TxP -> Bus [label="transaction.applied\ltransaction.rolled_back"];
+  Bus -> Cons [style=dashed, label="handler(event)"];
+  Bus -> Event [style=dashed, label="creates"];
+}

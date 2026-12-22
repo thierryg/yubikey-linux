@@ -1,0 +1,23 @@
+digraph tb {
+  rankdir=LR;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10, style=filled, fillcolor="#eef3fb"];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  subgraph cluster_host { label="Host (untrusted)"; fontname="DejaVu Sans"; fontsize=10; style=dashed;
+    app [label="{Linux applications|PKCS#11 module / pcscd\l}"];
+  }
+  subgraph cluster_dev { label="Device board (open, physically accessible)"; fontname="DejaVu Sans"; fontsize=10; color="#b5852b";
+    mcu [label="{RP2040|firmware in QSPI flash\l|policy, presence, audit\l|SWD + BOOTSEL open\l}", fillcolor="#fff4e0"];
+    flash [label="{QSPI flash|code, config, SCP03 keys\l}", fillcolor="#fff4e0"];
+    btn [label="{Button + LEDs}"];
+    subgraph cluster_se { label="Certified boundary (EAL6+ component)"; fontname="DejaVu Sans"; fontsize=10; color="#7a5aa5";
+      se [label="{NXP SE050|keys, object policies\l|PIN objects, TRNG\l|attestation key\l}", fillcolor="#f1eafa"];
+    }
+  }
+  app -> mcu [label="USB: CCID / HID / vendor"];
+  mcu -> flash [label="QSPI"];
+  btn -> mcu;
+  mcu -> se [label="I2C T=1 (+ Platform SCP03)"];
+  attacker [label="{Attacker with device in hand|reflash, SWD, I2C probe\l}", shape=note, fillcolor="#fdf0e6"];
+  attacker -> mcu [style=dotted, label="full control"];
+  attacker -> se [style=dotted, label="cannot extract keys;\lcan use them as policy allows"];
+}

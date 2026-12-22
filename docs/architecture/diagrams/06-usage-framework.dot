@@ -1,0 +1,31 @@
+digraph usages {
+  rankdir=TB;
+  graph [fontname="DejaVu Sans", fontsize=10, nodesep=0.3, ranksep=0.5];
+  node [shape=record, fontname="DejaVu Sans", fontsize=10, style=filled, fillcolor="#eef3fb", color="#4a6fa5"];
+  edge [fontname="DejaVu Sans", fontsize=9];
+
+  Usage [label="{\<\<abstract\>\>\nUsage|+id, title_key, description_key\l+group\l+required_dependencies\l+required_capabilities\l+families\l|+options(ctx) : List[OptionSpec]   (hook)\l+build_plan(ctx, opts) : Plan   (hook)\l+validate(ctx, opts)   (hook)\l+is_configured(ctx) : List[str]   (hook)\l+tests(ctx, opts) : List[CheckResult]   (hook)\l+status(ctx) : UsageStatus   (template)\l+parse_options(ctx, raw)\l+plan(ctx, raw) : Plan   (template)\l+describe(ctx) : dict\l}"];
+  Reg [label="{UsageRegistry|-_items : id -\> Usage (ordered)\l|+register(u), get(id)\l+all(), ids()\l}"];
+  Opt [label="{OptionSpec (frozen)|+name, kind, label, help\l+default, choices\l+required, advanced\l+depends_on\l|+visible(values) : bool\l+to_dict()\l}", fillcolor="#fff4e0", color="#b5852b"];
+  Ctx [label="{UsageContext|+runner (probe runner)\l+distro, deps, devices\l+settings, user, journal\l+hostname, exists\l|+devices_with(capabilities)\l}", fillcolor="#fff4e0", color="#b5852b"];
+  User [label="{UserInfo|+name, home, uid, gid, shell\l|+current(name)\l}", fillcolor="#fff4e0", color="#b5852b"];
+  St [label="{UsageStatus|+state : UsageState\l+details, missing, devices\l}", fillcolor="#fff4e0", color="#b5852b"];
+  CR [label="{CheckResult|+name, ok, detail, skipped\l}", fillcolor="#fff4e0", color="#b5852b"];
+  Plan [label="{Plan|changes, warnings\lmanual_steps, options\l}", fillcolor="#e6f4e6", color="#4a8a4a"];
+
+  Auth [label="{authentication|PamUsage, Fido2Usage\lOathUsage, ChallengeResponseUsage\lStaticPasswordUsage\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+  Crypto [label="{cryptography / platform / storage|OpenPgpUsage, PivUsage, Pkcs11Usage\lSecureBootUsage, LuksUsage\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+  Remote [label="{remote-access / development / web|SshUsage, SshCaUsage\lGitSigningUsage, BrowserUsage\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+  Net [label="{network / devsecops|EapTlsUsage, OpenVpnUsage, WireGuardUsage\lAnsibleVaultUsage, PasswordStoreUsage\lSopsUsage, PackageSigningUsage, CosignUsage\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+  Hard [label="{hardening|SudoHardeningUsage, LockOnRemovalUsage\lSshdHardeningUsage, DeviceHardeningUsage\lSysctlHardeningUsage, UsbGuardUsage\lAuditRulesUsage\l}", fillcolor="#f1eafa", color="#7a5aa5"];
+
+  Auth -> Usage [arrowhead=onormal]; Crypto -> Usage [arrowhead=onormal]; Remote -> Usage [arrowhead=onormal];
+  Net -> Usage [arrowhead=onormal]; Hard -> Usage [arrowhead=onormal];
+  Reg -> Usage [arrowtail=diamond, dir=back, label="29, ordered"];
+  Usage -> Opt [style=dashed, label="declares"];
+  Usage -> Ctx [style=dashed, label="reads"];
+  Ctx -> User [arrowtail=diamond, dir=back];
+  Usage -> St [style=dashed, label="returns"];
+  Usage -> CR [style=dashed, label="returns"];
+  Usage -> Plan [style=dashed, label="builds"];
+}

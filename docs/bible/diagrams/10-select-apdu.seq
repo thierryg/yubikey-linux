@@ -1,0 +1,23 @@
+title: SELECT PIV applet through PC/SC and CCID
+participant A "Application\n(OpenSC / ykman)" app
+participant L "libpcsclite" host
+participant D "pcscd + libccid" host
+participant K "Security key\n(CCID interface)" peer
+phase : Connection
+A -> L : SCardEstablishContext / SCardConnect(SHARED, T1)
+L -> D : connect request over /run/pcscd/pcscd.comm
+D -> K : PC_to_RDR_IccPowerOn (0x62)
+K --> D : RDR_to_PC_DataBlock (0x80) = ATR
+D --> L : handle, protocol T=1
+L --> A : SCARD_S_SUCCESS
+phase : Transaction
+A -> L : SCardBeginTransaction
+A -> L : SCardTransmit 00 A4 04 00 0A A0..01
+L -> D : transmit request
+D -> K : PC_to_RDR_XfrBlock (0x6F) seq=7, APDU
+K -> K : applet dispatcher selects PIV
+K --> D : RDR_to_PC_DataBlock seq=7, 61 11 4F.. 90 00
+D --> L : response APDU
+L --> A : data + SW 90 00
+A -> L : SCardEndTransaction(LEAVE_CARD)
+note K : selected applet stays active until next SELECT or reset

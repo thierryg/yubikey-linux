@@ -1,0 +1,18 @@
+title: HashiCorp Vault auto-unseal with a PKCS#11 HSM seal
+participant V "Vault server" host
+participant P "PKCS#11 module\n(HSM client lib)" app
+participant H "Network HSM\npartition" peer
+participant S "Storage backend\n(Raft)" kernel
+phase : Startup
+V -> P : C_Initialize, C_OpenSession(slot), C_Login(CKU_USER, PIN)
+V -> P : C_FindObjects(key_label, hmac_key_label)
+P -> H : find AES-256 wrap key + HMAC key
+H --> P : handles
+phase : Unseal
+V -> S : read encrypted root key (seal-wrapped)
+S --> V : ciphertext + IV + HMAC
+V -> P : C_Decrypt (CKM_AES_GCM or CKM_AES_CBC_PAD + HMAC verify)
+P -> H : decrypt inside HSM
+H --> V : Vault root key (in Vault memory)
+V -> V : decrypt keyring, unsealed
+note H : wrap key never leaves the HSM; recovery keys replace unseal keys

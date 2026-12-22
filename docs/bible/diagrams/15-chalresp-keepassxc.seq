@@ -1,0 +1,9 @@
+title: HMAC-SHA1 challenge-response used by KeePassXC (slot 2)
+participant P "KeePassXC" app
+participant Y "YubiKey OTP\napplet (HID)" host
+P -> P : read database header, master seed / challenge
+P -> Y : HID feature report: slot 2 challenge (up to 64 bytes)
+note Y : touch required if programmed with --touch
+Y --> P : HMAC-SHA1(secret, challenge) = 20 bytes
+P -> P : composite key = SHA-256(password, key file, response)
+P -> P : KDF (Argon2) and decrypt database

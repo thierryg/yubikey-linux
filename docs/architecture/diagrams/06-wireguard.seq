@@ -1,0 +1,19 @@
+title: WireGuardKeyChange: private key generated in memory and encrypted to the card
+participant W "WireGuardKeyChange" app
+participant R "CommandRunner\n(run_as = operator)" host
+participant G "wg" ctrl
+participant P "gpg" ctrl
+participant F "files\n(~/.config/yubikey-linux/wireguard)" kernel
+W -> R : run(wg genkey)
+R -> G : spawn as the operator (runuser -u USER when root), no input
+G --> W : private key on stdout (held in memory)
+W -> R : run(wg pubkey, input = private key, secrets = [key])
+R -> G : spawn, key on stdin
+G --> W : public key
+W -> R : run(gpg --encrypt --armor -r RECIPIENT, input = key)
+R -> P : spawn as the operator (own keyring), key on stdin
+P --> W : ASCII-armored PGP message
+W -> W : drop the reference to the private key
+W -> F : FileContentChange IFACE.key.gpg (0600, owned by the operator)
+W -> F : FileContentChange IFACE.pub (0644)
+note F : bring-up: gpg --decrypt | sudo wg set IFACE private-key /dev/stdin

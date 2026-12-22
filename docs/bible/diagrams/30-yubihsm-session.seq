@@ -1,0 +1,22 @@
+title: YubiHSM 2 authenticated session (SCP03-derived)
+participant A "Application\n(libyubihsm)" app
+participant C "yubihsm-connector\n(HTTP)" host
+participant H "YubiHSM 2" peer
+phase : Session establishment
+A -> A : derive K-ENC, K-MAC from password (PBKDF2) for auth key ID
+A -> C : POST /connector/api CreateSession(authKeyId, hostChallenge)
+C -> H : USB bulk: CreateSession
+H -> H : generate cardChallenge, derive S-ENC, S-MAC, S-RMAC
+H --> C : sessionId, cardChallenge, cardCryptogram
+C --> A : response
+A -> A : derive session keys, verify cardCryptogram
+A -> C : AuthenticateSession(hostCryptogram) + C-MAC
+C -> H : AuthenticateSession
+H --> A : OK (session authenticated)
+phase : Encrypted commands
+A -> H : SessionMessage{ENC(SignEcdsa(keyId, digest)), MAC}
+H -> H : check capabilities and domains of key and auth key
+H -> H : append audit log entry
+H --> A : SessionMessage{ENC(signature), R-MAC}
+A -> H : CloseSession
+note H : at most a fixed number of concurrent sessions (16 per Yubico docs)

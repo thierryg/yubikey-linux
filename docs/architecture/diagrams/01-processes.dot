@@ -1,0 +1,27 @@
+digraph processes {
+  rankdir=LR;
+  graph [fontname="DejaVu Sans", fontsize=10, nodesep=0.3, ranksep=0.6];
+  node [shape=record, fontname="DejaVu Sans", fontsize=10, style=filled, fillcolor="#eef3fb", color="#4a6fa5"];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#555555"];
+
+  subgraph cluster_user { label="User session (uid of the operator)"; fontname="DejaVu Sans"; style=rounded; color="#4a6fa5";
+    tray [label="{yubikey-linux-tray|Qt event loop\lDeviceMonitor thread\l}"];
+    gui  [label="{yubikey-linux-gui|Qt event loop\lDeviceMonitor thread\l}"];
+    term [label="{terminal emulator|x-terminal-emulator,\lgnome-terminal, konsole...\l}"];
+    cliu [label="{yubikey-linux (user)|journal ~/.local/state/...\l}"];
+    apis [label="{yubikey-linux api serve|systemd --user unit\lThreadingHTTPServer\l}"];
+  }
+  subgraph cluster_root { label="Elevated (uid 0)"; fontname="DejaVu Sans"; style=rounded; color="#b5652b";
+    clir [label="{yubikey-linux-root (root)|re-executed via sudo or pkexec\ljournal /var/lib/yubikey-linux\l}", fillcolor="#fdf0e6", color="#b5652b"];
+  }
+  tools [label="{external tools|ykman, gpg, systemctl...\l}", fillcolor="#fff4e0", color="#b5852b"];
+
+  tray -> gui [label="Popen (new session)"];
+  gui -> term [label="root or interactive plan"];
+  term -> cliu [label="usage apply ID -o ..."];
+  cliu -> clir [label="os.execvp(sudo|pkexec\lroot_command(argv))\l"];
+  gui -> tools [label="user-only plan,\lin-process"];
+  cliu -> tools; clir -> tools [label="root commands"];
+  clir -> tools [label="gpg, wg as the operator\l(runuser -u USER)\l", style=dashed];
+  apis -> tools [label="user-only,\lnon-interactive"];
+}

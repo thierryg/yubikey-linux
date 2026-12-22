@@ -1,0 +1,23 @@
+digraph gnupg {
+  rankdir=TB;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  gpg [label="{gpg|OpenPGP front end\l+sign / encrypt / --card-edit\l}"];
+  gpgsm [label="{gpgsm|X.509 / CMS front end\l}"];
+  ssh [label="{ssh / git / ssh-add|SSH_AUTH_SOCK client\l}"];
+  agent [label="{gpg-agent|+private-keys-v1.d/KEYGRIP.key\l+shadowed stubs for card keys\l+passphrase / PIN cache\l+sshcontrol\l}"];
+  pin [label="{pinentry|curses / gtk / qt / tty\l}"];
+  scd [label="{scdaemon|+app-openpgp, app-piv, app-p15\l+internal CCID driver (libusb)\l+PC/SC client (libpcsclite)\l}"];
+  pcscd [label="{pcscd|pcsc-lite + libccid\l}"];
+  usb [label="{USB CCID interface|/dev/bus/usb/BBB/DDD\l}"];
+  card [label="{OpenPGP application|AID D2 76 00 01 24 01\l+SIG / DEC / AUT keys\l+PW1 / PW3 / RC\l}"];
+  gpg -> agent [label="Assuan (S.gpg-agent)"];
+  gpgsm -> agent [label="Assuan"];
+  ssh -> agent [label="ssh-agent protocol\n(S.gpg-agent.ssh)"];
+  agent -> pin [label="GETPIN"];
+  agent -> scd [label="Assuan (SCD ...)"];
+  scd -> usb [label="direct CCID\n(libusb)", style=dashed];
+  scd -> pcscd [label="SCardTransmit"];
+  pcscd -> usb [label="libccid"];
+  usb -> card [label="APDU over CCID"];
+}

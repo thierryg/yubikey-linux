@@ -1,0 +1,16 @@
+digraph audit_scoring {
+  rankdir=LR;
+  node [shape=record, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=9];
+  check [label="{Check|+id : str\l+domain : str\l+severity : Severity\l+remediation : str\l+usage : str or None\l|+evaluate(env) : (Status, evidence)\l+run(env) : Finding\l}"];
+  env [label="{AuditEnv|+runner\l+read(path)\l+exists(path)\l+devices\l|+sysctl(key)\l+cmd(argv)\l+cmd_status(argv)\l}"];
+  finding [label="{Finding|+check_id\l+status : pass, warn, fail, n/a, error\l+severity\l+evidence\l+remediation\l+usage\l}"];
+  report [label="{AuditReport|+findings\l|+score : 0-100\l+grade : A B C D F\l+domains() : DomainScore list\l+failed() : sorted by severity\l}"];
+  weights [label="{Weights|low = 1\lmedium = 2\lhigh = 4\lcritical = 8\l|pass earns weight\lwarn earns weight / 2\lfail earns 0\ln/a, error excluded\l}"];
+  grades [label="{Grades|A : 90 or more\lB : 75 or more\lC : 60 or more\lD : 40 or more\lF : below 40\l}"];
+  check -> env [label="reads only"];
+  check -> finding [label="produces"];
+  finding -> report [label="aggregated"];
+  weights -> report [style=dashed];
+  report -> grades [style=dashed];
+}
